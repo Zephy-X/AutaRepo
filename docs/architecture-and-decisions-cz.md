@@ -203,7 +203,7 @@ classDiagram
 | `confirmReservation(id)` | Reservation je `DRAFT`; vehicle je active. | Standardní vehicle je `CONFIRMED`; approval-required vehicle je `PENDING_APPROVAL` s review deadline. Sends příslušné notification. | `INVALID_STATE_TRANSITION` nebo `CONFLICT_OVERLAP`. |
 | `approveReservation(id)` | Reservation je `PENDING_APPROVAL`; `now < startTime` a review deadline. | Stává se `CONFIRMED`; sends confirmation notification. | Na hranici expirace se stává `EXPIRED`, notifies a hází `APPROVAL_WINDOW_EXPIRED`. |
 | `rejectReservation(id)` | Reservation je `PENDING_APPROVAL`. | Stává se `REJECTED`; sends rejection notification. | `INVALID_STATE_TRANSITION`. |
-| `cancelReservation(id)` | Reservation je cancellable a `now < startTime`. | Stává se `CANCELLED`; sends cancellation notification a uvolní lock. | `CANCELLATION_WINDOW_CLOSED` nebo `INVALID_STATE_TRANSITION`. |
+| `cancelReservation(id)` | Reservation je cancellable a `now < startTime`; pro `CONFIRMED` `now < startTime − 2h` (BR-03 v0.4). | Stává se `CANCELLED`; sends cancellation notification a uvolní lock. | `CANCELLATION_WINDOW_CLOSED`, `CANCELLATION_CUTOFF_REACHED` (potvrzená, uvnitř lhůty), `ALREADY_CANCELLED` nebo `INVALID_STATE_TRANSITION`. |
 
 ### Algorithm / decision logic
 

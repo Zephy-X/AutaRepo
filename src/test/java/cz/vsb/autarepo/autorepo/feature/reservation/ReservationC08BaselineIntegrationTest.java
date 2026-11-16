@@ -8,7 +8,6 @@ import cz.vsb.autarepo.autorepo.feature.user.UserRepository;
 import cz.vsb.autarepo.autorepo.feature.vehicle.Vehicle;
 import cz.vsb.autarepo.autorepo.feature.vehicle.VehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +27,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * C08 before-baseline test cases (see docs/evidence-and-evolution.md, section "C08").
+ * C08 test cases (see docs/evidence-and-evolution.md, section "C08"), kept as the C09 regression set:
+ * TC-C08-01/02 unchanged, TC-C08-03 flipped to the accepted CR-08 expectation, TC-C08-04 enabled by the
+ * DEF-C08-01 fix.
  *
  * <p>Deliberately NOT annotated with {@code @Transactional}: every service call commits (or rolls back)
  * its own transaction, and every oracle (expected result) reads the authoritative committed row in a fresh repository
@@ -130,14 +131,16 @@ class ReservationC08BaselineIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-C08-03 prior behaviour (BR-03 v0.3): CONFIRMED starting in 1h can still be cancelled; at start it cannot")
-    void tcC0803_cancellationWindowBeforeCr08() {
+    @DisplayName("TC-C08-03 updated for CR-08 (BR-03 v0.4): CONFIRMED starting in 1h can no longer be cancelled; at start it cannot")
+    void tcC0803_cancellationWindowAfterCr08() {
         Reservation soon = persist(NOW.plusHours(1), NOW.plusHours(3), ReservationState.CONFIRMED);
         Reservation startingNow = persist(NOW, NOW.plusHours(2), ReservationState.CONFIRMED);
 
-        // start - 1h: allowed under the current rule (CR-08 intends to forbid this)
-        reservationService.cancelReservation(soon.getId());
-        assertThat(stateOf(soon)).isEqualTo(ReservationState.CANCELLED);
+        // start - 1h: was CANCELLED at the c8db481 baseline (v0.3); CR-08 AC-02 flips it to a rejection
+        assertThatThrownBy(() -> reservationService.cancelReservation(soon.getId()))
+                .isInstanceOf(CancellationWindowClosedException.class)
+                .hasMessage("CANCELLATION_CUTOFF_REACHED");
+        assertThat(stateOf(soon)).isEqualTo(ReservationState.CONFIRMED);
 
         // currentTime == startTime: half-open boundary, already closed
         assertThatThrownBy(() -> reservationService.cancelReservation(startingNow.getId()))
@@ -147,7 +150,6 @@ class ReservationC08BaselineIntegrationTest {
     }
 
     @Test
-    @Disabled("DEF-C08-01: observed FAIL on c8db481 (expected EXPIRED, was PENDING_APPROVAL) - rollback of lazy expiry; re-enable in C09 fix")
     @DisplayName("TC-C08-04 probe (OP-05 spec): approve after reviewDeadline is rejected and EXPIRED is persisted")
     void tcC0804_lateApprovalPersistsExpired() {
         Vehicle lux = vehicleRepository.save(Vehicle.builder()

@@ -62,4 +62,33 @@ class ReservationRulesTest {
         assertThat(rules.shouldExpire(ReservationState.PENDING_APPROVAL, deadline, deadline, start)).isTrue();
         assertThat(ReservationRules.canCancel(ReservationState.DRAFT, now.plusSeconds(1), start)).isTrue();
     }
+
+    @Test
+    void confirmedCancellationWindowClosesTwoHoursBeforeStart() {
+        LocalDateTime start = LocalDateTime.parse("2026-01-02T10:00:00");
+        ReservationState confirmed = ReservationState.CONFIRMED;
+
+        assertThat(ReservationRules.canCancel(confirmed, start.minusHours(2).minusMinutes(1), start)).isTrue();
+        assertThat(ReservationRules.canCancel(confirmed, start.minusHours(2), start)).isFalse();
+        assertThat(ReservationRules.canCancel(confirmed, start.minusHours(1), start)).isFalse();
+        assertThat(ReservationRules.canCancel(confirmed, start, start)).isFalse();
+
+        assertThat(ReservationRules.cancellationRejectionCode(confirmed, start.minusHours(2), start))
+                .isEqualTo("CANCELLATION_CUTOFF_REACHED");
+        assertThat(ReservationRules.cancellationRejectionCode(confirmed, start, start))
+                .isEqualTo("CANCELLATION_WINDOW_CLOSED");
+    }
+
+    @Test
+    void draftAndPendingCancellationWindowStillClosesAtStart() {
+        LocalDateTime start = LocalDateTime.parse("2026-01-02T10:00:00");
+
+        for (ReservationState state : new ReservationState[]{ReservationState.DRAFT, ReservationState.PENDING_APPROVAL}) {
+            assertThat(ReservationRules.canCancel(state, start.minusHours(1), start)).isTrue();
+            assertThat(ReservationRules.canCancel(state, start.minusSeconds(1), start)).isTrue();
+            assertThat(ReservationRules.canCancel(state, start, start)).isFalse();
+            assertThat(ReservationRules.cancellationRejectionCode(state, start, start))
+                    .isEqualTo("CANCELLATION_WINDOW_CLOSED");
+        }
+    }
 }

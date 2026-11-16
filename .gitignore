@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### CI script output (scripts/ci.sh) ###
+ci-logs/

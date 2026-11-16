@@ -1,5 +1,6 @@
 package cz.vsb.autarepo.autorepo.feature.reservation;
 
+import cz.vsb.autarepo.autorepo.common.exception.CancellationWindowClosedException;
 import cz.vsb.autarepo.autorepo.common.exception.ConflictOverlapException;
 import cz.vsb.autarepo.autorepo.feature.reservation.dto.ReservationForm;
 import cz.vsb.autarepo.autorepo.feature.user.User;
@@ -178,6 +179,29 @@ class ReservationServiceTest {
 
         assertThat(result.getState()).isEqualTo(ReservationState.CANCELLED);
         verify(notificationService).notifyReservationCancelled(result);
+    }
+
+    @Test
+    void rejectsCancellationOfConfirmedReservationInsideCutoff() {
+        Reservation confirmed = reservation(NOW.plusHours(2), NOW.plusHours(4), ReservationState.CONFIRMED);
+        when(reservationRepository.findById(3L)).thenReturn(Optional.of(confirmed));
+
+        assertThatThrownBy(() -> service.cancelReservation(3L))
+                .isInstanceOf(CancellationWindowClosedException.class)
+                .hasMessage("CANCELLATION_CUTOFF_REACHED");
+        assertThat(confirmed.getState()).isEqualTo(ReservationState.CONFIRMED);
+        verify(notificationService, never()).notifyReservationCancelled(any());
+    }
+
+    @Test
+    void entityCancelEnforcesTheSameCutoff() {
+        Reservation confirmed = reservation(NOW.plusHours(2), NOW.plusHours(4), ReservationState.CONFIRMED);
+
+        assertThatThrownBy(() -> confirmed.cancel(NOW))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("CANCELLATION_CUTOFF_REACHED");
+        assertThat(confirmed.isCancellable(NOW)).isFalse();
+        assertThat(confirmed.isCancellable(NOW.minusMinutes(1))).isTrue();
     }
 
     @Test

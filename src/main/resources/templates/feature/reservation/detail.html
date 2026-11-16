@@ -37,13 +37,16 @@
             <div class="card-body">
                 <h2 class="card-title">Booking controls</h2>
                 <div class="flex flex-wrap gap-2">
-                    <form th:if="${reservation.state.name() == 'DRAFT' or reservation.state.name() == 'PENDING_APPROVAL' or reservation.state.name() == 'CONFIRMED'}" th:action="@{/reservations/{id}/cancel(id=${reservation.id})}" method="post">
+                    <form th:if="${cancellableIds.contains(reservation.id)}" th:action="@{/reservations/{id}/cancel(id=${reservation.id})}" method="post">
                         <button type="submit" class="btn btn-error btn-sm">Cancel reservation</button>
                     </form>
                     <form th:if="${reservation.state.name() == 'DRAFT'}" th:action="@{/reservations/{id}/confirm(id=${reservation.id})}" method="post">
                         <button type="submit" class="btn btn-success btn-sm">Confirm</button>
                     </form>
                 </div>
+                <p th:if="${reservation.state.name() == 'DRAFT' or reservation.state.name() == 'CONFIRMED'}" class="text-sm text-base-content/70">
+                    A confirmed reservation can no longer be cancelled less than 2 hours before its start.
+                </p>
             </div>
         </div>
     </div>

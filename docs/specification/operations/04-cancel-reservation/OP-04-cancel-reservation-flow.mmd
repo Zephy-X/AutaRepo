@@ -13,7 +13,11 @@ flowchart TD
     CheckTime -- No (currentTime >= start) --> ErrTimePassed["Return error:<br>CANCELLATION_WINDOW_CLOSED"]
 ErrTimePassed --> endErr3((End With Error))
 
-CheckTime -- Yes --> TransitionCancel["Set state = CANCELLED"]
+CheckTime -- Yes --> CheckCutoff{"State is CONFIRMED and<br>currentTime >= startTime - 2h?<br>(BR-03 v0.4, CR-08)"}
+CheckCutoff -- Yes --> ErrCutoff["Return error:<br>CANCELLATION_CUTOFF_REACHED<br>(state stays CONFIRMED)"]
+ErrCutoff --> endErr4((End With Error))
+
+CheckCutoff -- No --> TransitionCancel["Set state = CANCELLED"]
 TransitionCancel --> ReleaseAllocation{"Was previous state<br>CONFIRMED or PENDING_APPROVAL?"}
 
 ReleaseAllocation -- Yes --> FreeResource["Release car allocation / soft-lock<br>(Car becomes AVAILABLE for interval)"]

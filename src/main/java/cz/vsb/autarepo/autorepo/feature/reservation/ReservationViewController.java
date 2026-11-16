@@ -46,7 +46,7 @@ public class ReservationViewController {
         model.addAttribute("reservations", reservationService.findAll());
         model.addAttribute("draftReservations", reservationService.findDrafts());
         model.addAttribute("pendingApprovals", reservationService.findPendingApprovals());
-        model.addAttribute("canCancelNow", now());
+        model.addAttribute("cancellableIds", reservationService.findCancellableIds());
         model.addAttribute("pageTitle", "Reservations");
     }
 
@@ -121,7 +121,7 @@ public class ReservationViewController {
         return handleAction(id, redirect, reservationService::confirmReservation, r ->
                 r.getState() == ReservationState.PENDING_APPROVAL
                         ? "Luxury vehicle requires approval. Request submitted to Fleet Manager."
-                        : "Reservation confirmed.");
+                        : "Reservation confirmed. Note: a confirmed reservation can no longer be cancelled less than 2 hours before its start.");
     }
 
     @PostMapping("/{id}/approve")

@@ -28,7 +28,7 @@ Webová rezervovací platforma pro jednotlivce a organizace, které zváží dos
 - **OP-01 Create Reservation**: Uživatelské zaznamenání záměru o rezervaci vytvořením nové rezervace ve stavu `DRAFT`. Není přidělena žádná alokace ani inventory lock.
 - **OP-02 Check Availability**: read-only dotaz vyhodnocující, zda je exklusivní vozidlo dostupné pro požadovaný polouzavřený interval `[start, end)`. Jakýkoli překrývající se interval v `CONFIRMED` nebo `PENDING_APPROVAL` je považován za nedostupný.
 - **OP-03 Confirm Reservation**: vyhodnocuje konflikty napříč záznamy v `CONFIRMED` a `PENDING_APPROVAL`. Převede způsobilé standardní `DRAFT` rezervace přímo do závazné alokace (`CONFIRMED`). U vozidel vyžadujících schválení (`requiresApproval == true`) vytvoří výhradní **soft-lock** a přepne záznam do `PENDING_APPROVAL`.
-- **OP-04 Cancel Reservation**: Stornuje `DRAFT`, `PENDING_APPROVAL` nebo `CONFIRMED` rezervaci před jejím startem (`currentTime < startTime`) a převede ji do `CANCELLED`; přitom okamžitě uvolní soft-lock nebo hard-lock zpět do poolu dostupnosti.
+- **OP-04 Cancel Reservation**: Stornuje `DRAFT`, `PENDING_APPROVAL` nebo `CONFIRMED` rezervaci před jejím startem (`currentTime < startTime`; pro `CONFIRMED` od BR-03 v0.4 jen když `currentTime < startTime − 2h`) a převede ji do `CANCELLED`; přitom okamžitě uvolní soft-lock nebo hard-lock zpět do poolu dostupnosti.
 - **OP-05 Approve Reservation**: Oprávněný approver přezkoumá `PENDING_APPROVAL` rezervaci a přemění existující soft-lock na závaznou alokaci (`CONFIRMED`), čímž vozidlo výhradně zablokuje podle `BR-02`.
 - **OP-06 Reject Reservation**: Oprávněný approver žádost odmítne a přepne ji do `REJECTED`; soft-lock se okamžitě rozpadne.
 - **OP-07 Expire Pending Reservation**: Automatická systémová operace spuštěná plánovačem, když nevyřízená žádost dosáhne deadlinu (`currentTime >= reviewDeadline` nebo `currentTime >= startTime`), přepne stav do `EXPIRED` a uvolní soft-lock.
@@ -62,7 +62,7 @@ Webová rezervovací platforma pro jednotlivce a organizace, které zváží dos
   $$
 
   `CONFIRMED` (hard-lock) i `PENDING_APPROVAL` (soft-lock) jsou blokující stavy. Neblokující stavy jsou `DRAFT`, `CANCELLED`, `REJECTED` a `EXPIRED`.
-- **BR-03 (Cancellation Policy)**: Rezervaci ve stavu `DRAFT`, `PENDING_APPROVAL` nebo `CONFIRMED` lze zrušit jen tehdy, pokud `currentTime < Reservation.startTime`. Přechod do `CANCELLED` okamžitě uvolní všechny inventory zámky. Terminalní stavy nelze znovu zrušit.
+- **BR-03 (Cancellation Policy, v0.4 — CR-08)**: Rezervaci ve stavu `DRAFT` nebo `PENDING_APPROVAL` lze zrušit jen tehdy, pokud `currentTime < Reservation.startTime`. Rezervaci ve stavu `CONFIRMED` lze zrušit jen tehdy, pokud `currentTime < Reservation.startTime − 2h` (pozdní pokus je odmítnut s `CANCELLATION_CUTOFF_REACHED`, hard-lock zůstává). Přechod do `CANCELLED` okamžitě uvolní všechny inventory zámky. Terminalní stavy nelze znovu zrušit.
 - **BR-04 (Draft Non-Allocation)**: `DRAFT` rezervace nevyžaduje a neblokuje dostupnost vozidla v `OP-02`. Překrývající se drafty soutěží na principu first-to-confirm při `OP-03`.
 - **BR-05 (Luxury Vehicle Policy & Authorization Lifecycle)**: Vozidlo s `requiresApproval == true` nesmí přejít přímo z `DRAFT` do `CONFIRMED`. Při `OP-03` přejde do `PENDING_APPROVAL`, kde získá výhradní soft-lock až do explicitního vykonání `OP-05` (Approve) nebo `OP-06` (Reject) schvalovatelem.
 - **BR-06 (Time-to-Live & Automatic Expiration)**: Každá rezervace v `PENDING_APPROVAL` má review window definovaný jako $\text{reviewDeadline} = \min(\text{submittedAt} + \Delta T_{\text{SLA}}, \text{Reservation.startTime})$. Pokud `currentTime >= reviewDeadline` nebo `currentTime >= startTime` bez rozhodnutí manažera, `OP-07` přepne záznam do `EXPIRED` a uvolní soft-lock.
@@ -104,7 +104,7 @@ Webová rezervovací platforma pro jednotlivce a organizace, které zváží dos
 
 ## C08 / CR-08 — Karta řízené změny: lhůta storna potvrzených rezervací
 
-**Stav:** `ACCEPTED — varianta A` (vlastník Radim Pukalík, 2026-11-15). Peer review Adama Murcka **čeká** (viz Peer review). CR-08 je **PLANNED pro C09**: neimplementováno, neověřeno (PLANNED ≠ IMPLEMENTED ≠ VERIFIED).
+**Stav:** `ACCEPTED — varianta A` (vlastník Radim Pukalík, 2026-11-15). Peer review Adama Murcka: **APPROVE s podmínkami C09-R1..R3** (viz Peer review). **IMPLEMENTOVÁNO v C09** na větvi `feat/add-C09`; důkazy o běhu, clean checkout a rozhodnutí o release jsou v [záznamu C09](../README.md#c09--integration-ci-and-release-record) (IMPLEMENTED ≠ VERIFIED: co bylo skutečně spuštěno, je v záznamu).
 
 ### Zdroj změny a konkrétní potřeba
 
@@ -181,7 +181,7 @@ Od AC-02 → vlastník rozhodnutí (`ReservationRules.canCancel`, volaný z `Res
 ### Peer review
 
 - **Recenzent:** Adam Murcko
-- **Review:** `TODO`
+- **Review:** zapsáno níže
 - ### Peer review — Adam Murcko, 2026-11-16
 
 **Kontrolováno:** Change Card `CR-08` a `DEF-C08-01` v souboru `docs/intent-and-change.md` na commitu `<14d4fdd>`.
@@ -241,7 +241,7 @@ Adamovo peer review. Pokud napadne hodnotu lhůty 2 h, změní se konstanta (ste
 - **Pozorováno (TC-C08-04, H2 i PostgreSQL 16.15, `c8db481`):** výjimka se vyhodí podle specifikace, ale **commitnutý** stav zůstává `PENDING_APPROVAL`. Notifikace „expired" přesto **odešla**.
 - **Příčina:** `approveReservation` je `@Transactional`. Zavolá `expire()`, `save()` a `flush()` a pak vyhodí `ApprovalWindowExpiredException` (`RuntimeException`), takže Spring provede rollback. Unit test s mocky (`approvalExpiresAtStartTime`) kontroluje jen objekt v paměti.
 - **Dopad:** soft-lock drží až do dalšího běhu scheduleru (≤ 60 s). Uživatel dostane rozpornou notifikaci. BR-02 porušeno **není**.
-- **Rozhodnutí:** **ACCEPT jako oprava defektu v C09**, odděleně od CR-08. **Vlastník:** Radim Pukalík. **Recenzent:** Adam Murcko (review čeká). **Datum:** 2026-11-15.
+- **Rozhodnutí:** **ACCEPT jako oprava defektu v C09**, odděleně od CR-08. **Vlastník:** Radim Pukalík. **Recenzent:** Adam Murcko (souhlasí, preferuje `noRollbackFor`, notifikace až po commitu). **Datum:** 2026-11-15. **Opraveno v C09:** `@Transactional(noRollbackFor = ApprovalWindowExpiredException.class)` na `approveReservation`, notifikace „expired" se odesílá až po commitu. TC-C08-04 je povolen a je součástí automatického běhu.
 - **Možnosti opravy:** `noRollbackFor = ApprovalWindowExpiredException.class`, *nebo* zápis expirace v `REQUIRES_NEW`, *nebo* vracet výsledek místo výjimky. Notifikaci vždy posílat až po commitu.
 - **Orákl (očekávaný výsledek):** odstranit `@Disabled` z `tcC0804_lateApprovalPersistsExpired`; test musí projít na PostgreSQL.
 
@@ -249,5 +249,5 @@ Adamovo peer review. Pokud napadne hodnotu lhůty 2 h, změní se konstanta (ste
 
 - **Chybí model rolí / autorizace:** OP-05/06 vyžadují roli Approver a uložení `approver_id`, ale `User` nemá `role`, nic nekontroluje aktéra a `approver` se nikdy nenastaví. Kroky s podmínkou role jsou na tomto baseline **BLOCKED**.
 - **Drift hodin (R-05):** služba používá UTC `Clock`, ale `DataInitializer`, `ReservationLifecycleIntegrationTest` a `list.html` (`#temporals.createNow()`) lokální čas JVM.
-- **Text BR-03 vs. kód:** BR-03 bod 4 uvádí `INVALID_STATE_TRANSITION`, kód vrací `ALREADY_CANCELLED`.
+- **Text BR-03 vs. kód:** BR-03 bod 4 uváděl `INVALID_STATE_TRANSITION`, kód vrací `ALREADY_CANCELLED`. **Vyřešeno v BR-03 v0.4**: text odpovídá AC-07.
 - **Souběh (R-01):** test souběžného potvrzení zatím nebyl spuštěn.

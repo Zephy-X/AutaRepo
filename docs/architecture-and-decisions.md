@@ -194,9 +194,9 @@ classDiagram
 | `createReservation(form)` | Valid vehicle/user; `start < end`; `start > now`; duration `<= 14 days`. | Persists a `DRAFT` reservation with UTC-based `createdAt`. | `INVALID_INTERVAL`, `START_MUST_BE_FUTURE`, `MAX_DURATION_EXCEEDED`, or inactive-resource error. |
 | `isAvailable(vehicleId, start, end)` | Valid future interval within 14 days. | Returns availability based on blocking overlap query; drafts do not block. | Same interval validation failures. |
 | `confirmReservation(id)` | Reservation is `DRAFT`; vehicle is active. | Standard vehicle becomes `CONFIRMED`; approval-required vehicle becomes `PENDING_APPROVAL` with review deadline. Sends the corresponding notification. | `INVALID_STATE_TRANSITION` or `CONFLICT_OVERLAP`. |
-| `approveReservation(id)` | Reservation is `PENDING_APPROVAL`; `now < startTime` and review deadline. | Becomes `CONFIRMED`; sends confirmation notification. | At or after expiry boundary, becomes `EXPIRED`, notifies, and throws `APPROVAL_WINDOW_EXPIRED`. |
+| `approveReservation(id)` | Reservation is `PENDING_APPROVAL`; `now < startTime` and review deadline. | Becomes `CONFIRMED`; sends confirmation notification. | At or after expiry boundary, becomes `EXPIRED` (committed: `noRollbackFor`, DEF-C08-01), notifies after commit, and throws `APPROVAL_WINDOW_EXPIRED`. |
 | `rejectReservation(id)` | Reservation is `PENDING_APPROVAL`. | Becomes `REJECTED`; sends rejection notification. | `INVALID_STATE_TRANSITION`. |
-| `cancelReservation(id)` | Reservation is cancellable and `now < startTime`. | Becomes `CANCELLED`; sends cancellation notification and releases its lock. | `CANCELLATION_WINDOW_CLOSED` or `INVALID_STATE_TRANSITION`. |
+| `cancelReservation(id)` | Reservation is cancellable and `now < startTime`; for `CONFIRMED` `now < startTime − 2h` (BR-03 v0.4). | Becomes `CANCELLED`; sends cancellation notification and releases its lock. | `CANCELLATION_WINDOW_CLOSED`, `CANCELLATION_CUTOFF_REACHED` (confirmed, inside the cut-off), `ALREADY_CANCELLED` or `INVALID_STATE_TRANSITION`. |
 
 ### Algorithm / decision logic
 

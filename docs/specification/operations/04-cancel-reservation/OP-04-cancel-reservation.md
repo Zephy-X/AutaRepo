@@ -7,12 +7,12 @@ User or Approver cancels an unwanted draft, pending approval request, or confirm
 User or Approver submits a cancellation request for an existing reservation by its `reservation_id`.
 
 ### Observable Requirement
-* **REQ-05**: The system shall allow a Reservation in state `DRAFT`, `PENDING_APPROVAL`, or `CONFIRMED` to be cancelled if and only if the current system time is strictly earlier than the reservation start time ($\text{currentTime} < \text{Reservation.startTime}$).
+* **REQ-05 (v0.4, CR-08)**: The system shall allow a Reservation in state `DRAFT` or `PENDING_APPROVAL` to be cancelled if and only if the current system time is strictly earlier than the reservation start time ($\text{currentTime} < \text{Reservation.startTime}$). The system shall allow a Reservation in state `CONFIRMED` to be cancelled if and only if $\text{currentTime} < \text{Reservation.startTime} - 2\text{ h}$.
 
 ### Preconditions
 * Reservation exists.
 * $\text{Reservation.state} \in \{\text{DRAFT}, \text{PENDING\_APPROVAL}, \text{CONFIRMED}\}$.
-* $\text{currentTime} < \text{Reservation.startTime}$ (evaluated against system clock per BR-03).
+* $\text{currentTime} < \text{Reservation.startTime}$ for `DRAFT` / `PENDING_APPROVAL`; $\text{currentTime} < \text{Reservation.startTime} - 2\text{ h}$ for `CONFIRMED` (evaluated against the server clock per BR-03 v0.4).
 
 ### Success Postconditions
 * $\text{Reservation.state} = \text{CANCELLED}$.
@@ -23,7 +23,7 @@ User or Approver submits a cancellation request for an existing reservation by i
 ### State Change
 * `DRAFT` $\rightarrow$ `CANCELLED`
 * `PENDING_APPROVAL` $\rightarrow$ `CANCELLED`
-* `CONFIRMED` $\rightarrow$ `CANCELLED`
+* `CONFIRMED` $\rightarrow$ `CANCELLED` (only outside the 2-hour cut-off)
 
 ### Referenced Rules
 * **BR-01**: Interval semantics
@@ -34,11 +34,12 @@ User or Approver submits a cancellation request for an existing reservation by i
 1. Actor submits cancellation request with `reservation_id`.
 2. System retrieves Reservation record.
 3. System verifies state is `DRAFT`, `PENDING_APPROVAL`, or `CONFIRMED`.
-4. System verifies temporal constraint: $\text{currentTime} < \text{Reservation.startTime}$.
+4. System verifies temporal constraint: $\text{currentTime} < \text{Reservation.startTime}$, and for `CONFIRMED` additionally $\text{currentTime} < \text{Reservation.startTime} - 2\text{ h}$.
 5. System updates $\text{Reservation.state} = \text{CANCELLED}$ and releases any held lock.
 6. System returns the updated Reservation record with state `CANCELLED`.
 
 ### Alternative / Failure Outcomes
 * **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected with `RESERVATION_NOT_FOUND`.
-* **Terminal State / Re-cancellation**: Reservation state is already `CANCELLED`, `REJECTED`, or `EXPIRED` $\rightarrow$ rejected with `INVALID_STATE_TRANSITION`.
+* **Terminal State / Re-cancellation**: state already `CANCELLED` $\rightarrow$ rejected with `ALREADY_CANCELLED`; state `REJECTED` or `EXPIRED` $\rightarrow$ rejected with `INVALID_STATE_TRANSITION`.
 * **Trip Already Started / Passed**: $\text{currentTime} \ge \text{Reservation.startTime} \rightarrow$ rejected with `CANCELLATION_WINDOW_CLOSED`; state unchanged.
+* **Cut-off Reached (CR-08)**: state is `CONFIRMED` and $\text{Reservation.startTime} - 2\text{ h} \le \text{currentTime} < \text{Reservation.startTime} \rightarrow$ rejected with `CANCELLATION_CUTOFF_REACHED` (message: "Confirmed reservations cannot be cancelled less than 2 hours before start. Please contact the fleet manager."); state stays `CONFIRMED`, the hard-lock is kept and OP-02 keeps reporting the interval as unavailable.

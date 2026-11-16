@@ -102,6 +102,7 @@
   <div class="card bg-base-200 border border-base-300 shadow-sm">
     <div class="card-body">
       <h2 class="card-title text-lg">Step 3: Drafts / Checkout</h2>
+      <p class="text-sm text-base-content/70">Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.</p>
       <div class="overflow-x-auto">
         <table class="table table-zebra w-full">
           <thead>
@@ -216,7 +217,8 @@
               <form th:if="${reservation.state.name() == 'DRAFT' or reservation.state.name() == 'PENDING_APPROVAL' or reservation.state.name() == 'CONFIRMED'}"
                     th:action="@{/reservations/{id}/cancel(id=${reservation.id})}" method="post" class="inline">
                 <button type="submit" class="btn btn-xs btn-error"
-                        th:disabled="${!#temporals.createNow().isBefore(reservation.startTime)}">Cancel</button>
+                        th:disabled="${!cancellableIds.contains(reservation.id)}"
+                        th:title="${cancellableIds.contains(reservation.id) ? null : 'Cancellation window closed (confirmed reservations: 2 hours before start)'}">Cancel</button>
               </form>
             </td>
           </tr>

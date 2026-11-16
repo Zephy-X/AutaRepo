@@ -4,7 +4,7 @@
 | :--- | :--- | :--- | :--- |
 | **BR-01** | Interval Semantics | Polouzavřené intervaly: $[start, end)$. | čisté hrany v přesném čase; $start < end$ je povinné (žádné nulové nebo obrácené sloty). |
 | **BR-02** | Resource Invariant & Locking | Pro stejný vůz nesmí existovat žádné překrývající se blokující stavy. | Pevné zamčení: `CONFIRMED`.<br>Jemné zamčení: `PENDING_APPROVAL`.<br>Oba stavy blokují dostupnost a zabraňují dvojímu rezervování. |
-| **BR-03** | Cancellation Policy | Dobrovolné stažení před startem cesty. | Povolené jen tehdy, když $	ext{now} < 	ext{start}$ v stavech `DRAFT`, `PENDING_APPROVAL` nebo `CONFIRMED`. Poté se okamžitě uvolní veškeré inventarové zámky. |
+| **BR-03** | Cancellation Policy (v0.4) | Dobrovolné stažení před startem cesty. | `DRAFT` / `PENDING_APPROVAL`: jen když $\text{now} < \text{start}$. `CONFIRMED`: jen když $\text{now} < \text{start} - 2\text{h}$ (CR-08). Poté se okamžitě uvolní veškeré inventarové zámky. |
 | **BR-04** | Draft Intent | Předměty v košíku drží nulový inventář. | Více uživatelů může mít stejný vůz ve stavu draft současně. Slot je přidělen na základě „first-come, first-served“ při potvrzení (`OP-03`). |
 | **BR-05** | Luxury Vehicle Policy | Vozidla s vyšší hodnotou vyžadují dohled manažera. | Standardní vozy se potvrzují okamžitě; luxusní vozy přecházejí do `PENDING_APPROVAL` s výhradním soft-lockem do schválení nebo odmítnutí. |
 | **BR-06** | Automatic Expiration (TTL) | Čekající požadavky nesmí viset donekonečna. | Automaticky se zruší do `EXPIRED`, pokud uplyne review SLA nebo pokud nastane čas startu bez rozhodnutí. Soft-lock se okamžitě uvolní. |
@@ -41,14 +41,18 @@ V žádném committed stavu systému nesmí pro stejný exklusivní zdroj (auto)
 ---
 
 ## BR-03 — Cancellation Policy
+
+> **Verze v0.4 (CR-08, implementováno v C09).** Verze v0.3 dovolovala storno všech přípustných stavů do `currentTime < start`. Verze v0.4 přidává dvouhodinovou lhůtu pro `CONFIRMED`. Karta změny: [`intent-and-change-cz.md`](intent-and-change-cz.md).
+
 Rezervaci může uživatel nebo schvalovatel dobrovolně zrušit pouze tehdy, pokud jsou splněny všechny následující podmínky:
 
 1. **Přípustné stavy:** $\text{Reservation.state} \in \{\text{DRAFT}, \text{PENDING\_APPROVAL}, \text{CONFIRMED}\}$.
-2. **Časové okno:** Aktuální systémový čas musí být striktně před startem rezervace:
-   $$\text{currentTime} < \text{Reservation.start}$$
+2. **Časové okno:** polootevřené, vyhodnocené serverovým časem (UTC):
+   - `DRAFT`, `PENDING_APPROVAL`: $\text{currentTime} < \text{Reservation.start}$
+   - `CONFIRMED`: $\text{currentTime} < \text{Reservation.start} - \text{CANCELLATION\_CUTOFF}$, kde $\text{CANCELLATION\_CUTOFF} = 2\text{ h}$ (konstanta `ReservationRules.CONFIRMED_CANCELLATION_CUTOFF`, stejná hodnota jako minimální předstih).
 3. **Dopad na inventář:** Po přechodu do `CANCELLED` se okamžitě uvolní všechny nároky (soft-lock i hard-lock). `OP-02 Check Availability` okamžitě uvidí interval jako volný.
-4. **Konečný stav a idempotence:** Odeslání zrušení pro rezervaci, která je už v terminalním stavu (`CANCELLED`, `REJECTED` nebo `EXPIRED`), se odmítne s `INVALID_STATE_TRANSITION`.
-5. **Hraniční cutoff:** Pokud $\text{currentTime} \ge \text{Reservation.start}$, dobrovolné zrušení je odmítnuto s `CANCELLATION_WINDOW_CLOSED`.
+4. **Konečný stav a idempotence:** Opakované storno rezervace ve stavu `CANCELLED` se odmítne s `ALREADY_CANCELLED`. Storno rezervace ve stavu `REJECTED` nebo `EXPIRED` se odmítne s `INVALID_STATE_TRANSITION`.
+5. **Hraniční cutoff:** Pokud $\text{currentTime} \ge \text{Reservation.start}$, storno je odmítnuto s `CANCELLATION_WINDOW_CLOSED`. Pokud je rezervace `CONFIRMED` uvnitř lhůty ($\text{start} - 2\text{h} \le \text{currentTime} < \text{start}$, včetně hranice), je odmítnuto s `CANCELLATION_CUTOFF_REACHED`. V obou případech zůstává stav i zámek beze změny.
 
 ---
 

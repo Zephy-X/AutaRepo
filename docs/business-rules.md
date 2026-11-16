@@ -4,7 +4,7 @@
 | :--- | :--- | :--- | :--- |
 | **BR-01** | Interval Semantics | Half-open intervals: $[start, end)$. | Clean boundaries at exact second; $start < end$ strictly required (no zero-length or inverted slots). |
 | **BR-02** | Resource Invariant & Locking | No overlapping blocking states for the same car. | Hard-lock: `CONFIRMED`.<br>Soft-lock: `PENDING_APPROVAL`.<br>Both block availability and prevent double-booking. |
-| **BR-03** | Cancellation Policy | Voluntary withdrawal before trip start. | Allowed only while $\text{now} < \text{start}$ from `DRAFT`, `PENDING_APPROVAL`, or `CONFIRMED`. Releases all inventory locks immediately. |
+| **BR-03** | Cancellation Policy (v0.4) | Voluntary withdrawal before trip start. | `DRAFT` / `PENDING_APPROVAL`: allowed only while $\text{now} < \text{start}$. `CONFIRMED`: allowed only while $\text{now} < \text{start} - 2\text{h}$ (CR-08). Releases all inventory locks immediately. |
 | **BR-04** | Draft Intent | Basket items hold zero inventory. | Multiple users can draft the same car simultaneously. Slot is claimed on a first-come, first-served basis at confirmation (`OP-03`). |
 | **BR-05** | Luxury Vehicle Policy | High-value cars require manager oversight. | Standard cars confirm immediately; luxury cars enter `PENDING_APPROVAL` with an exclusive soft-lock until approved or rejected. |
 | **BR-06** | Automatic Expiration (TTL) | Pending requests cannot hang indefinitely. | Auto-cancels to `EXPIRED` if the review SLA runs out or trip start time arrives without a decision. Releases soft-lock immediately. |
@@ -42,14 +42,18 @@ At no committed system state may two blocking reservations overlap for the exact
 ---
 
 ## BR-03 — Cancellation Policy
+
+> **Version v0.4 (CR-08, implemented in C09).** v0.3 allowed every eligible state to be cancelled until `currentTime < start`. v0.4 adds the 2-hour cut-off for `CONFIRMED`. Change Card: [`intent-and-change.md`](intent-and-change.md#c08--cr-08--controlled-change-card-cancellation-cut-off-for-confirmed-reservations).
+
 A reservation may be voluntarily cancelled by a User or Approver if and only if all following conditions are satisfied:
 
 1. **Eligible States:** $\text{Reservation.state} \in \{\text{DRAFT}, \text{PENDING\_APPROVAL}, \text{CONFIRMED}\}$.
-2. **Temporal Window:** The current system time must be strictly earlier than the reservation start time:
-   $$\text{currentTime} < \text{Reservation.start}$$
+2. **Temporal Window:** half-open, evaluated with the server clock (UTC):
+   - `DRAFT`, `PENDING_APPROVAL`: $\text{currentTime} < \text{Reservation.start}$
+   - `CONFIRMED`: $\text{currentTime} < \text{Reservation.start} - \text{CANCELLATION\_CUTOFF}$, where $\text{CANCELLATION\_CUTOFF} = 2\text{ h}$ (constant `ReservationRules.CONFIRMED_CANCELLATION_CUTOFF`, same value as the minimum lead time).
 3. **Effect on Inventory:** Upon transition to `CANCELLED`, all claims (soft-lock or hard-lock) are released immediately. `OP-02 Check Availability` will immediately reflect the interval as available.
-4. **Terminal State & Idempotence:** Submitting cancellation for any reservation already in a terminal state (`CANCELLED`, `REJECTED`, or `EXPIRED`) is rejected with `INVALID_STATE_TRANSITION`.
-5. **Boundary Cutoff:** If $\text{currentTime} \ge \text{Reservation.start}$, voluntary cancellation is rejected with `CANCELLATION_WINDOW_CLOSED`.
+4. **Terminal State & Idempotence:** Re-cancelling a `CANCELLED` reservation is rejected with `ALREADY_CANCELLED`. Cancelling a `REJECTED` or `EXPIRED` reservation is rejected with `INVALID_STATE_TRANSITION`.
+5. **Boundary Cutoff:** If $\text{currentTime} \ge \text{Reservation.start}$, cancellation is rejected with `CANCELLATION_WINDOW_CLOSED`. If a `CONFIRMED` reservation is inside the cut-off ($\text{start} - 2\text{h} \le \text{currentTime} < \text{start}$, the boundary included), it is rejected with `CANCELLATION_CUTOFF_REACHED`. In both cases the state and the lock are unchanged.
 
 ---
 

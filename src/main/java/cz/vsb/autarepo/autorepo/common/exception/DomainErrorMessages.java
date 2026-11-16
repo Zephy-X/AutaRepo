@@ -10,6 +10,8 @@ public final class DomainErrorMessages {
                     "Vehicle conflict: another reservation was confirmed or is awaiting approval for this time slot.";
             case "APPROVAL_WINDOW_EXPIRED" -> "Approval window expired: reservation start time has already passed.";
             case "CANCELLATION_WINDOW_CLOSED" -> "Cancellation window closed: reservation has already started.";
+            case "CANCELLATION_CUTOFF_REACHED" ->
+                    "Confirmed reservations cannot be cancelled less than 2 hours before start. Please contact the fleet manager.";
             case "ALREADY_CANCELLED" -> "Reservation is already cancelled.";
             case "RESOURCE_INACTIVE" -> "Vehicle is inactive and cannot be reserved.";
             case "INVALID_STATE_TRANSITION" -> "Invalid state transition for this operation.";
