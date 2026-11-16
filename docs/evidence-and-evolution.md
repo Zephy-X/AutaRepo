@@ -5,6 +5,7 @@
 - `C06_BASELINE_COMMIT`: `cd1f93c341afadab1c5176b5303bf100fb8eea7b`
 - `CURRENT_REPORTING_COMMIT`: `cd1f93c341afadab1c5176b5303bf100fb8eea7b`
 - `C08_BASELINE_COMMIT`: `c8db481f5913753e2e86abb5791ebbb875e78963` (see [C08 section](#c08--before-baseline-and-test-evidence))
+- `C09_RELEASE_CANDIDATE`: `485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57`, tag `c09-rc1` (see [C09 section](#c09--implementation-integration-ci-and-release-evidence))
 
 This repository snapshot is the same commit evaluated during the C06 external assessment; the reporting state below is therefore aligned to the same baseline and the current working tree for the corrective changes.
 
@@ -103,7 +104,7 @@ Use consistent IDs across all project documents: `R-01`..`R-05`.
 - **Initial risk (L/I/priority/rationale):** `L=2, I=3, priority=6` because local setup dependence can delay the demonstration and release validation even when the code itself is acceptable.
 - **Response strategy and rationale:** `MITIGATE` because the repository can document a clean setup and the team can verify it on a second machine to reduce single-person dependence.
 - **Treatment, owner, due:** Capture the clean-checkout build/test procedure and verify it on a second machine before CP2. Owner: `Project lead`. Due: `2026-11-12`.
-- **Treatment evidence and verification status:** No second-machine verification has yet been recorded. Status: `NOT VERIFIED`.
+- **Treatment evidence and verification status:** C09 (2026-11-16): the documented procedure passed from a fresh clone with an empty Maven repository on the author's machine ([C09 Step 5](#step-5--clean-checkout)). No second-machine verification has yet been recorded. Status: `PARTLY VERIFIED`.
 - **Expected residual risk:** `L=1, I=2, priority=2` once the setup is validated on a second environment.
 - **Actual residual risk / NOT VERIFIED:** `NOT VERIFIED` because the clean local setup has not been independently reproduced.
 - **Residual risk acceptance, owner, rationale:** Accept only with recorded onboarding evidence; owner: `Project lead`. Rationale: this risk is operationally manageable and should be removed before sign-off rather than accepted permanently.
@@ -280,13 +281,103 @@ On Windows PowerShell use `./mvnw.cmd` and `$env:C08_DB_URL="..."` instead of `e
 - [x] At least one actually executed through real persistence: all four run on H2 **and** PostgreSQL 16.15 (TC-04 FAIL → DEF-C08-01)
 - [x] One credible CR (CR-08 cancellation cut-off) with a full Impact Matrix (justified NO IMPACT) and an Options Matrix
 - [x] Decision recorded: ACCEPT Option A, owner Radim Pukalík, 2026-11-15
-- [ ] **Peer review:** Adam Murcko writes his review in the Change Card (`intent-and-change.md` → Peer review → `TODO`)
+- [x] **Peer review:** Adam Murcko, recorded in the Change Card (`intent-and-change.md` → Peer review): APPROVE Option A with conditions C09-R1..R3
 - [x] Concrete C09 hand-off (bounded delta, new oracles (expected results), regression set)
 - [x] Links live in the existing repository; known limitations recorded
 
 ### C08 status summary
 
 - TC-C08-01 **PASS**, TC-C08-02 **PASS**, TC-C08-03 **PASS** (prior behaviour), TC-C08-04 **FAIL → DEF-C08-01**.
-- CR-08: **ACCEPTED, Option A** (owner Radim Pukalík, 2026-11-15; reviewer Adam Murcko, review pending). PLANNED for C09: not implemented, not verified.
-- DEF-C08-01: **ACCEPTED** as a C09 defect fix (owner Radim Pukalík).
+- CR-08: **ACCEPTED, Option A** (owner Radim Pukalík, 2026-11-15; reviewer Adam Murcko, APPROVE with conditions). Implemented and executed in C09, see [C09 section](#c09--implementation-integration-ci-and-release-evidence).
+- DEF-C08-01: **ACCEPTED** as a C09 defect fix (owner Radim Pukalík). Fixed in C09; TC-C08-04 now PASS.
 - Not run: parallel-confirmation race test (R-01), HTTP-level UI flows, role-precondition steps (BLOCKED: no role model at the baseline).
+
+---
+
+## C09 — Implementation, integration, CI and release evidence
+
+The filled C09 record (test table, release identity, decision) is in the README: [C09 — Integration, CI and Release Record](../README.md#c09--integration-ci-and-release-record). This section keeps the step-by-step evidence behind it. Nothing here is marked PASS unless it was executed.
+
+### Step 0–1 — Reviewed decision and bounded delta
+
+| Item | Value |
+|---|---|
+| Change Card | [CR-08](intent-and-change.md#c08--cr-08--controlled-change-card-cancellation-cut-off-for-confirmed-reservations): ACCEPT Option A, reviewed by Adam Murcko (APPROVE with C09-R1..R3). Defect [DEF-C08-01](intent-and-change.md#c08--def-c08-01--late-approval-expired-transition-is-rolled-back-defect-found-in-step-2): ACCEPT |
+| Before | `c8db481` (production code; identical under `src/main` at `2c48170`, the parent of the C09 commit) |
+| After | `485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57`, tag `c09-rc1` |
+| Size of the delta | `git diff --stat c8db481 485b50c -- src/main`: 7 files, +70 / −15 |
+| Intentionally unchanged | Schema, application configuration, ADR-01 ownership, OP-01/02/03/06/07, the `now < start` rule for `DRAFT` and `PENDING_APPROVAL` |
+| Scope decisions taken while implementing | The entity and the service now take the rejection code from one place (`ReservationRules.cancellationRejectionCode`), which removes the duplicated guard named in the Impact Matrix. No new scope was added; the demo-data finding from the review is answered by a README procedure, not by new seed data |
+
+### Step 2–3 — Implementation and executed tests
+
+Run: `bash scripts/ci.sh` in a fresh clone at `485b50c`, 2026-11-16 21:46 UTC, Java 21.0.12.1, PostgreSQL 16.15.
+
+| Test class | Database | Tests | Result |
+|---|---|---|---|
+| `ReservationRulesTest` | none (unit) | 7 | PASS |
+| `ReservationServiceTest` | none (mocks) | 14 | PASS |
+| `ReservationC08BaselineIntegrationTest` (TC-C08-01..04) | PostgreSQL `autorepo_ci` | 4 | PASS, 0 skipped |
+| `ReservationCr08CancellationCutoffIntegrationTest` (AC-01..05, AC-07, HTTP, C09-R1) | PostgreSQL `autorepo_ci` | 8 | PASS |
+| `ReservationLifecycleIntegrationTest` | H2 in-memory (profile `test`) | 3 | PASS |
+| `ReservationPersistenceSpikeTest` | PostgreSQL `autorepodb` (rolled back) | 1 | PASS |
+| **Total** | | **37** | 0 failures, 0 errors, 0 skipped |
+
+That the two committed-state classes really ran on PostgreSQL is visible in the log: `HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection` and `jdbc:postgresql://localhost:5432/autorepo_ci` directly after each `Running …IntegrationTest` line.
+
+Changes to earlier verdicts:
+
+- **TC-C08-03**: step 1 (`CONFIRMED`, cancel at `start − 1h`) was `CANCELLED` at the baseline and is now rejected with `CANCELLATION_CUTOFF_REACHED`, state `CONFIRMED`. This is the accepted behaviour change (AC-02), not a regression.
+- **TC-C08-04 / DEF-C08-01**: was FAIL at `c8db481` (`expected: EXPIRED but was: PENDING_APPROVAL`), now PASS on PostgreSQL without `@Disabled`. The log shows `NOTIFICATION [STUB]: Reservation 1 expired` once.
+- **TC-C08-01 / TC-C08-02**: same verdicts as in C08 (PASS).
+
+Finding made during testing: OP-02 cannot answer for an interval that starts in less than 2 hours (`INSUFFICIENT_LEAD_TIME`). AC-02 ("interval stays `UNAVAILABLE`" at `S − 1h`) is therefore checked on the committed blocking row, and through OP-02 at the `S − 2h` boundary (AC-03). The acceptance condition is met; the wording of AC-02 was stricter than OP-02 allows.
+
+Live check on the built jar with the real system clock: [`evidence/c09/live-http-485b50c.txt`](evidence/c09/live-http-485b50c.txt). Inside the cut-off: `POST /reservations/1/cancel` → 302, page shows the message, row stays `CONFIRMED`. Outside the cut-off: → 302, row `CANCELLED`.
+
+Not executed: peer review of the diff (**NOT RUN**), manual browser check with a screenshot (**NOT RUN**), parallel cancel/approve race (**NOT RUN**, R-01).
+
+### Step 4 — Automation
+
+- Script: [`scripts/ci.sh`](../scripts/ci.sh). One command prepares PostgreSQL, a disposable database, runs `./mvnw -B clean verify`, starts the jar and checks it over HTTP. Exit code 0 only if every step passed.
+- Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs the same script on push and pull request. **NOT RUN**: the branch is not pushed. The C08 note "no CI pipeline exists" stays true until the first run is linked.
+
+### Step 5 — Clean checkout
+
+| Item | Value |
+|---|---|
+| Who | Radim Pukalík (author), same machine. **Not** an independent team member |
+| Where | New empty directory outside the working copy; `git clone`, `git checkout c09-rc1`; `git status` clean |
+| Hidden-dependency controls | Empty Maven local repository (572 downloads from Maven Central in the log); no `.env`, IDE files or `target/` present; database `autorepo_ci` dropped and recreated by the script |
+| Not controlled | Maven wrapper distribution and the `postgres:16` image were already cached; the compose container `local_postgres` was already running; JDK 21 was already installed |
+| Commands | `export JAVA_HOME=<JDK 21>`; `bash scripts/ci.sh` |
+| Result | `RESULT: PASS`, exit 0. [summary](evidence/c09/clean-clone-485b50c-summary.txt), [verify log](evidence/c09/clean-clone-485b50c-verify.log), [smoke log](evidence/c09/clean-clone-485b50c-smoke.log) |
+| Independent member | **NOT RUN**. Next action: Adam Murcko or Zuzka Plaskova repeats the README section on their machine and adds the result |
+
+Observation for the second machine: `docker-compose.yml` fixes the container name `local_postgres`, so the clone directory must be named `AutaRepo` (as in the README), or any existing `local_postgres` container must be removed first.
+
+### Step 6 — Release candidate identity
+
+| Item | Value |
+|---|---|
+| Source | tag `c09-rc1`, commit `485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57` |
+| Artifact | `autorepo-0.0.1-SNAPSHOT.jar`, 54 547 594 bytes, SHA-256 `5beedf4614a121d0ce5d568ccfea6f4513c276c7d6407eb1d74987add8033d0d` |
+| Runtime | Java 21.0.12.1; Maven 3.9.16 (wrapper); Spring Boot 4.1.1 |
+| Dependencies | [`evidence/c09/dependency-list-485b50c.txt`](evidence/c09/dependency-list-485b50c.txt) (`./mvnw dependency:list`) |
+| Database | PostgreSQL 16.15; schema generated by Hibernate, dump in [`evidence/c09/schema-485b50c.sql`](evidence/c09/schema-485b50c.sql); no migration |
+| Config | No new application property. Cut-off = 2 h constant |
+| Limits | Jar hash is not reproducible across rebuilds (a first build of the same sources gave `624fb3af…`). Docker image not built. Nothing published |
+
+### Step 7 — Decision
+
+**CONDITIONAL** (owner Radim Pukalík, 2026-11-16). Conditions: independent reproduction, green GitHub Actions run, recorded diff review. Full rationale in the README record.
+
+### C09 — Definition of Done
+
+- [x] One real reviewed C08 decision implemented (CR-08 ACCEPT Option A, plus DEF-C08-01)
+- [x] Accepted new and regression checks executed across a real boundary (service → PostgreSQL 16.15) with committed-state reads
+- [x] Automatable build/test (`scripts/ci.sh`) with a real execution log; code, config and schema identified
+- [ ] CI on push/PR: workflow added, **NOT RUN** (branch not pushed)
+- [ ] Independent clean checkout by another person: **NOT RUN** (author-machine clean clone PASS)
+- [ ] Peer review of the implementation diff: **NOT RUN**
+- [x] Release decision with artifact identity and known risks: **CONDITIONAL**

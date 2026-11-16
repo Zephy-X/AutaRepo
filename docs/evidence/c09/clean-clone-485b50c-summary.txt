@@ -1,0 +1,27 @@
+== AutoRepo CI run ==
+date_utc:      2026-11-16T21:46:45Z
+commit:        485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57
+worktree:      clean
+os:            MINGW64_NT-10.0-26300 3.5.4-395fda67.x86_64 x86_64
+java:          java version "21.0.12.1" 2026-08-18 LTS
+docker:        Docker version 27.4.0, build bde2b89
+-- step: start PostgreSQL (docker compose up -d postgres)
+postgres:      16.15 (Debian 16.15-1.pgdg13+2) (image postgres:16, container local_postgres)
+-- step: recreate disposable database autorepo_ci
+-- step: ./mvnw -B clean verify (log: ci-logs/verify.log)
+verify_exit:   0
+tests_by_class:
+  Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.128 s -- in cz.vsb.autarepo.autorepo.common.domain.ReservationRulesTest
+  Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.422 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationC08BaselineIntegrationTest
+  Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.619 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationCr08CancellationCutoffIntegrationTest
+  Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.844 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationLifecycleIntegrationTest
+  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.542 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationPersistenceSpikeTest
+  Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.742 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationServiceTest
+tests_total:   Tests run: 37, Failures: 0, Errors: 0, Skipped: 0
+artifact:      target/autorepo-0.0.1-SNAPSHOT.jar (54547594 bytes)
+sha256:        5beedf4614a121d0ce5d568ccfea6f4513c276c7d6407eb1d74987add8033d0d
+-- step: smoke (java -jar target/autorepo-0.0.1-SNAPSHOT.jar, port 18080, database autorepo_ci, profile local)
+smoke_started: yes
+smoke_http:    GET /vehicles -> 200, GET /reservations -> 200
+smoke_db:      reservations rows written by the running app (seed) = 2
+RESULT: PASS

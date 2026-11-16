@@ -260,13 +260,25 @@ V PowerShellu použijte `./mvnw.cmd` a `$env:C08_DB_URL="..."` místo `export`.
 - [x] Alespoň jeden skutečně spuštěný přes reálnou persistenci: všechny čtyři na H2 **i** PostgreSQL 16.15 (TC-04 FAIL → DEF-C08-01)
 - [x] Jedno věrohodné CR (CR-08) s úplnou maticí dopadů a maticí variant
 - [x] Rozhodnutí zapsáno: ACCEPT varianta A, vlastník Radim Pukalík, 2026-11-15
-- [ ] **Peer review:** Adam Murcko napíše review do karty změny (`intent-and-change-cz.md` → Peer review → `TODO`)
+- [x] **Peer review:** Adam Murcko, zapsáno v kartě změny (`intent-and-change-cz.md` → Peer review): APPROVE varianta A s podmínkami C09-R1..R3
 - [x] Konkrétní předání do C09 (delta, orákly (očekávané výsledky), regrese)
 - [x] Odkazy žijí ve stávajícím repozitáři; známá omezení zapsána
 
 ### Shrnutí stavu C08
 
 - TC-C08-01/02/03 **PASS**, TC-C08-04 **FAIL → DEF-C08-01**.
-- CR-08: **ACCEPTED, varianta A** (vlastník Radim Pukalík, 2026-11-15; recenzent Adam Murcko, review čeká). PLANNED pro C09: neimplementováno, neověřeno.
+- CR-08: **ACCEPTED, varianta A** (vlastník Radim Pukalík, 2026-11-15; recenzent Adam Murcko, APPROVE s podmínkami). Implementováno a spuštěno v C09, viz sekce C09 níže.
 - DEF-C08-01: **ACCEPTED** jako oprava defektu v C09 (vlastník Radim Pukalík).
 - Nespuštěno: test souběhu (R-01), HTTP/UI toky, kroky s rolí (BLOCKED).
+
+---
+
+## C09 — Implementace, integrace, CI a release
+
+Úplný záznam (tabulka testů, identita release kandidáta, rozhodnutí) je v README: [C09 — Integration, CI and Release Record](../README.md#c09--integration-ci-and-release-record). Podrobné důkazy po krocích jsou v anglické verzi: [`evidence-and-evolution.md`](evidence-and-evolution.md#c09--implementation-integration-ci-and-release-evidence). Soubory s důkazy: [`evidence/c09/`](evidence/c09/).
+
+- **Změna:** CR-08 (ACCEPT, varianta A, podmínky C09-R1..R3) a oprava DEF-C08-01. Before `c8db481`, after `485b50c` (tag `c09-rc1`).
+- **Spuštěno (PASS):** `bash scripts/ci.sh` v čistém klonu na commitu `485b50c`: 37 testů, 0 selhání, 0 přeskočeno; integrační testy proti PostgreSQL 16.15 s nezávislým čtením commitnutého stavu přes SQL; smoke test sestaveného jaru (`/vehicles`, `/reservations` → 200); živá HTTP kontrola lhůty storna.
+- **TC-C08-03** překlopen na nové očekávání (`CANCELLATION_CUTOFF_REACHED`), **TC-C08-04** nyní PASS (dříve FAIL).
+- **NOT RUN:** běh GitHub Actions (větev není pushnutá), reprodukce jiným členem týmu, review diffu, ruční kontrola v prohlížeči, test souběhu (R-01).
+- **Rozhodnutí o release:** **CONDITIONAL** (vlastník Radim Pukalík, 2026-11-16). Podmínky pro READY: nezávislá reprodukce, zelený běh CI, zapsané review diffu.
