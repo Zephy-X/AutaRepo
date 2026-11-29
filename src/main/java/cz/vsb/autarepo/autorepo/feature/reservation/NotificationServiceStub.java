@@ -29,10 +29,11 @@ public class NotificationServiceStub {
     }
 
     private void notify(Reservation reservation, String event) {
-        logger.info("NOTIFICATION [STUB]: Reservation {} {} for user {} on vehicle {}",
+        // IDs only: no names, e-mails or other personal data in logs (C10).
+        logger.info("NOTIFICATION [STUB]: Reservation {} {} for user #{} on vehicle #{}",
                 reservation.getId(),
                 event,
-                reservation.getUser().getFullName(),
-                reservation.getVehicle().getVin());
+                reservation.getUser().getId(),
+                reservation.getVehicle().getId());
     }
 }
