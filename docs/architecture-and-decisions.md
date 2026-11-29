@@ -88,6 +88,48 @@ src/main/resources/
 - **CDN Loading Order:** All external frontend scripts and stylesheets reside solely in `templates/layout/base.html`. Load Tailwind's CDN script before DaisyUI's CDN link.
 - **Component Reuse:** Common UI structures (alert boxes, navbar, form input wrappers with error spans) must be implemented as parameterized Thymeleaf fragments inside `templates/components/`.
 
+## 6. Build, Test and Deployment
+
+| View | Diagram | Shows |
+| :--- | :--- | :--- |
+| CI pipeline | [`ci-pipeline.mmd`](specification/diagrams/ci-pipeline.mmd) | GitHub Actions job and the steps of `scripts/ci.sh`: PostgreSQL, disposable `autorepo_ci`, `./mvnw clean verify`, jar identity, HTTP smoke test, logs and artifacts |
+| Test layers | [`test-layers.mmd`](specification/diagrams/test-layers.mmd) | Which test classes are unit tests and which database each integration test uses (H2, `autorepo_ci` or `autorepodb`) |
+| Deployment | [`deployment.mmd`](specification/diagrams/deployment.mmd) | Local development vs. full Docker, the compose services and ports, the multi-stage Dockerfile |
+
+### CI pipeline, step by step
+
+1. **Trigger.** A push to `main` or a `feat/**` branch, or any pull request, starts the GitHub Actions job `verify` (`ubuntu-latest`, 20-minute limit). A developer can run the same steps locally with `bash scripts/ci.sh`.
+2. **Prepare (GitHub only).** Check out the commit and install Temurin Java 21 with a Maven cache.
+3. **Record identity.** The script writes the commit, whether the working tree is clean, and the OS, Java and Docker versions to `ci-logs/summary.txt`.
+4. **Start the database.** `docker compose up -d postgres`, then wait up to 60 s for `pg_isready`.
+5. **Recreate the test database.** Drop and create `autorepo_ci`, then set the `C08_DB_*` variables so the PostgreSQL-capable integration tests use it. The password is read from the container and never logged.
+6. **Build and test.** `./mvnw -B clean verify` compiles the code, runs every test class and packages the jar. Any failure ends the run with `RESULT: FAIL`.
+7. **Identify the artifact.** Record the jar's size and SHA-256.
+8. **Smoke test.** Start the built jar on port 18080 against `autorepo_ci` with profile `local`, then require HTTP 200 from `/vehicles` and `/reservations`. The app is stopped afterwards.
+9. **Result.** `RESULT: PASS` (exit code 0) or `RESULT: FAIL` (non-zero), with `verify.log` and `smoke.log` next to the summary.
+10. **Publish results (GitHub only, always).** The summary is added to the job page; logs, Surefire reports and the jar are uploaded as the artifact `autorepo-ci-<sha>`.
+
+### Test layers, step by step
+
+1. `./mvnw clean verify` runs every test class through Surefire; which database a class uses depends on its configuration.
+2. **Unit tests** (`ReservationRulesTest`, `UserTimeTest`, `ReservationServiceTest` with Mockito, `GlobalExceptionHandlerTest`) start no Spring context and touch no database.
+3. **H2-only integration tests** (`ReservationLifecycleIntegrationTest`, `ReservationUserTimeZoneIntegrationTest`) start Spring with profile `test` on an in-memory H2 database.
+4. **Switchable integration tests** (`ReservationC08BaselineIntegrationTest`, `ReservationCr08CancellationCutoffIntegrationTest`, `ReservationC09DefectIntegrationTest`) use H2 by default and the real PostgreSQL `autorepo_ci` when `scripts/ci.sh` sets `C08_DB_*`. They read committed state, so the PostgreSQL run is the one that proves database behaviour such as row locks.
+5. **Persistence spike** (`ReservationPersistenceSpikeTest`) runs against the development database `autorepodb` and rolls its changes back.
+
+### Deployment, step by step
+
+1. **Database first.** `docker compose up -d postgres` starts `local_postgres` (PostgreSQL 16, port 5432, data in the `pgdata` volume). Hibernate creates or updates the schema on application start; there are no migrations.
+2. **Option 1, local development.** `./mvnw spring-boot:run` runs the app on the host (port 8080, profile `local`) and connects to `localhost:5432/autorepodb`.
+3. **Option 2, full Docker.** `docker compose up -d --build` builds the image with the multi-stage `Dockerfile` and runs it as `autorepo_app` (port 8080). It connects to `postgres:5432` over the compose network.
+4. **Image build.** Stage 1 (`maven:3.9.6` with Temurin 21) downloads dependencies and runs `mvn clean package -DskipTests`. Stage 2 (`eclipse-temurin:21-jre`) copies only the jar and starts it with `java -jar`.
+5. **Seed data.** With profile `local`, `DataInitializer` inserts sample users, vehicles and reservations into an empty database and skips seeding otherwise.
+6. **Use.** The browser opens `http://localhost:8080`, sends its time zone in the `tz` cookie and loads Tailwind, DaisyUI and HTMX from CDNs. pgAdmin on `http://localhost:5050` gives direct database access.
+7. **Limits.** Only one of the two options can use port 8080 at a time. No server or cloud deployment exists.
+
+There is continuous integration but no continuous delivery: no step publishes an image or deploys the jar.
+`ReservationPersistenceSpikeTest` needs the compose PostgreSQL running, so a plain `./mvnw clean verify` without Docker fails.
+
 ## C05 Detailed Design
 
 ### Selected architecture unit

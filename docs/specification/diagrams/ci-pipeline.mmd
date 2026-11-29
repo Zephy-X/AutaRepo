@@ -1,0 +1,45 @@
+flowchart TD
+    Push(["git push to main or feat/**<br/>or a pull request"]) --> GHA
+    Dev(["Developer runs<br/>bash scripts/ci.sh"]) --> S1
+
+    subgraph GHA["GitHub Actions job 'verify' (.github/workflows/ci.yml, ubuntu-latest, 20 min limit)"]
+        direction TB
+        G1["actions/checkout"] --> G2["actions/setup-java<br/>Temurin 21, Maven cache"]
+        G2 --> G3["Run scripts/ci.sh"]
+    end
+
+    G3 --> S1
+
+    subgraph CI["scripts/ci.sh (same script locally and in CI)"]
+        direction TB
+        S1["1. Record identity<br/>commit, clean or dirty tree,<br/>OS, Java, Docker"] --> S2["2. docker compose up -d postgres<br/>wait for pg_isready (max 60 s)"]
+        S2 --> S3["3. Drop and recreate<br/>disposable database autorepo_ci<br/>set C08_DB_* variables"]
+        S3 --> S4["4. ./mvnw -B clean verify<br/>compile, all tests, package jar"]
+        S4 --> V{"Build and<br/>tests pass?"}
+        V -- No --> Fail["RESULT: FAIL<br/>exit code non-zero"]
+        V -- Yes --> S5["5. Artifact identity<br/>jar size and SHA-256"]
+        S5 --> S6["6. Smoke test<br/>java -jar on port 18080, profile local,<br/>database autorepo_ci"]
+        S6 --> H{"GET /vehicles and<br/>GET /reservations = 200?"}
+        H -- No --> Fail
+        H -- Yes --> Pass["RESULT: PASS<br/>exit code 0"]
+    end
+
+    Pass --> Out
+    Fail --> Out
+    Out["ci-logs/summary.txt, verify.log, smoke.log"]
+    Out -- "in GitHub Actions (always)" --> Up["Job summary +<br/>uploaded artifact autorepo-ci-&lt;sha&gt;:<br/>logs, surefire reports, jar"]
+
+    Up -.-> NoCD["No deployment step:<br/>nothing is published or deployed (no CD)"]
+
+    classDef trigger fill:#f1f5f9,stroke:#475569,stroke-width:2px,color:#1e293b
+    classDef step fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef decision fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef bad fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef note fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:4 3,color:#475569
+    class Push,Dev trigger
+    class G1,G2,G3,S1,S2,S3,S4,S5,S6,Out,Up step
+    class V,H decision
+    class Pass ok
+    class Fail bad
+    class NoCD note
