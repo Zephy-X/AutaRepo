@@ -1,5 +1,7 @@
 # OP-07 — Expire Pending Reservation
 
+> **Implementation status:** the sweep runs every 60 s by default (`autorepo.expiry-interval`); the only access check that also expires is OP-05. On expiry `reviewDeadline` is overwritten with the expiry time. The notification is a log stub that names the user; the **fleet manager is not notified**. The State Race outcome below is enforced by row locks on the reservation (DEF-C09-04).
+
 ### Goal / User Value
 Automated system background process ensures luxury vehicle requests do not hold inventory indefinitely if left unreviewed by administrators, restoring vehicles to the booking pool upon timeout.
 

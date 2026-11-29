@@ -3,7 +3,7 @@
 ## 1. Technical Stack
 
 - **Runtime:** Java 21 (LTS)
-- **Framework:** Spring Boot 3.x
+- **Framework:** Spring Boot 4.x
     - `spring-boot-starter-web` (Spring MVC controllers & view resolution)
     - `spring-boot-starter-thymeleaf` (Server-side rendered HTML UI)
     - `spring-boot-starter-data-jpa` (Hibernate ORM & repositories)
@@ -12,10 +12,11 @@
 - **Frontend UI & Styling:**
     - **Template Engine:** Thymeleaf (Standard fragments via `th:replace`)
     - **Styling Delivery:** Tailwind Play CDN + DaisyUI CSS CDN (loaded in `base.html`)
+    - **Partial updates:** HTMX (CDN) for the availability check and draft creation
     - **Theme Preset:** DaisyUI built-in theme (`data-theme="dim"`)
 - **Database:** PostgreSQL 16 (via Docker Compose)
 - **Database Management:** pgAdmin 4 (via Docker Compose)
-- **Testing:** JUnit 5 + Spring Boot Starter Test (`@SpringBootTest`, AssertJ)
+- **Testing:** JUnit 5 + Spring Boot Starter Test (`@SpringBootTest`, AssertJ), H2 or PostgreSQL
 - **Build Tool:** Maven
 
 ## 2. Architectural Style & Principles
@@ -32,9 +33,11 @@ The application root contains technical infrastructure, cross-cutting concerns, 
 ```text
 cz.vsb.autarepo.autorepo/
 ├── AutoRepoApplication.java            # Spring Boot entry point & component scan root
-├── config/                             # Technical configuration (WebMvcConfig, etc.)
+├── config/                             # Technical configuration (TimeConfig: UTC Clock)
 ├── common/                             # Cross-cutting concerns
-│   └── exception/                      # Global exception handlers & base error models
+│   ├── domain/                         # ReservationRules, Interval
+│   ├── exception/                      # Domain exceptions, messages, global handler
+│   └── time/                           # UserTime: viewer time zone <-> UTC
 └── feature/                            # Domain modules
     └── <feature_name>/                 # Isolated feature package
         ├── <FeatureName>.java          # JPA Entity (mapped to primary table)
@@ -55,6 +58,7 @@ cz.vsb.autarepo.autorepo/
 2. **Cross-Feature Isolation:**
     - Inter-feature communication must occur exclusively via public **Service** interfaces.
     - A service in `feature.A` must never directly query or inject a repository belonging to `feature.B`.
+    - The only exception is the seed data in `feature.data` (`local` and `dev` profiles).
 3. **Data Transfer & Form Binding:**
     - HTTP form submissions must bind to Java 21 `record` DTOs validated via Jakarta Bean Validation (`@Valid`, `@NotNull`, `@NotBlank`, etc.).
     - JPA entities must never serve as direct form-backing objects in controllers.
@@ -67,12 +71,7 @@ The UI layer is server-side rendered using Thymeleaf and styled via Tailwind CSS
 
 ```text
 src/main/resources/
-├── static/
-│   ├── css/                            # Custom CSS overrides (if needed)
-│   ├── js/                             # Shared client scripts (theme toggles, modal helpers)
-│   └── images/                         # Static image assets
-│
-└── templates/
+└── templates/          # No static/ directory yet; the few scripts live in layout/base.html
     ├── layout/                         # Shared skeleton layouts
     │   └── base.html                   # Master HTML shell (head, CDN links, body slots)
     ├── components/                     # Atomic, reusable UI fragments (alerts, navbars, form inputs)
@@ -110,13 +109,13 @@ Related requirements and scenarios:
 - BR-04 draft non-allocation
 - BR-05 approval routing
 - BR-06 pending approval expiration
-- BR-Domain future start and maximum duration
+- BR-Domain minimum lead time (2 hours) and maximum duration
 
 ### Detailed responsibilities
 
 | Responsibility | Owner | Why it is needed |
 |---|---|---|
-| Validate reservation windows | `ReservationService` + `ReservationRules` | Prevent null, zero-length, inverted, past-start, and over-14-day intervals before persistence or availability checks. |
+| Validate reservation windows | `ReservationService` + `ReservationRules` | Prevent null, zero-length, inverted, less-than-2-hours-ahead, and over-14-day intervals before persistence or availability checks. |
 | Resolve vehicle and user references | `VehicleService` / `UserService` | Keep cross-feature access behind `VehicleService` and `UserService`, not foreign repositories. |
 | Check exclusive availability | `ReservationRepository` + `ReservationService` | Apply half-open overlap semantics to blocking reservation states and exclude the current reservation during promotion. |
 | Route confirmation requests | `ReservationService` | Confirm standard vehicles directly and route approval-required vehicles to `PENDING_APPROVAL`. |
@@ -133,6 +132,7 @@ Related requirements and scenarios:
 | Lifecycle state | `Reservation` and `ReservationState` | `DRAFT`, `PENDING_APPROVAL`, `CONFIRMED`, `REJECTED`, `CANCELLED`, `EXPIRED` | Entity stores the aggregate state and lifecycle timestamps. |
 | External notification boundary | `NotificationServiceStub` | Transition event and reservation | Keeps messaging out of persistence and controller code. |
 | Time source | `config.TimeConfig` | UTC `Clock` bean | Prevents direct system-time calls in service orchestration. |
+| Time zone boundary | `common.time.UserTime` | Converts between the viewer's zone (`tz` cookie) and stored UTC | Rules and storage stay zone-independent (DEF-C09-01). |
 
 ### Key interface / contract
 
@@ -151,6 +151,9 @@ Contract:
 - Postcondition: adjacent intervals return `false`; the ignored reservation ID is not considered a conflict.
 - Failure behavior: invalid lifecycle requests are rejected by `ReservationService` with explicit error codes.
 
+State-changing operations and the expiry sweep load reservations with a row lock (`findByIdForUpdate`,
+`findByStateForUpdate`), then lock the vehicle row where a conflict check follows.
+
 The public `ReservationService` operations form the application-facing lifecycle contract:
 `createReservation`, `isAvailable`, `confirmReservation`, `approveReservation`,
 `rejectReservation`, `cancelReservation`, and `expireStaleReservations`.
@@ -160,7 +163,7 @@ The public `ReservationService` operations form the application-facing lifecycle
 ```mermaid
 classDiagram
     class ReservationService {
-        +createReservation(form) Reservation
+        +createReservation(form, zone) Reservation
         +isAvailable(vehicleId, start, end) boolean
         +confirmReservation(id) Reservation
         +approveReservation(id) Reservation
@@ -178,6 +181,7 @@ classDiagram
     class NotificationServiceStub
     class Reservation
     class Clock
+    class UserTime
 
     ReservationService --> ReservationRepository
     ReservationService --> VehicleService
@@ -185,33 +189,44 @@ classDiagram
     ReservationService --> NotificationServiceStub
     ReservationService --> Reservation
     ReservationService --> Clock
+    ReservationService --> UserTime
 ```
 
 ### Important methods / operations
 
 | Operation | Preconditions | Postconditions / side effects | Failure behavior |
 |---|---|---|---|
-| `createReservation(form)` | Valid vehicle/user; `start < end`; `start > now`; duration `<= 14 days`. | Persists a `DRAFT` reservation with UTC-based `createdAt`. | `INVALID_INTERVAL`, `START_MUST_BE_FUTURE`, `MAX_DURATION_EXCEEDED`, or inactive-resource error. |
-| `isAvailable(vehicleId, start, end)` | Valid future interval within 14 days. | Returns availability based on blocking overlap query; drafts do not block. | Same interval validation failures. |
-| `confirmReservation(id)` | Reservation is `DRAFT`; vehicle is active. | Standard vehicle becomes `CONFIRMED`; approval-required vehicle becomes `PENDING_APPROVAL` with review deadline. Sends the corresponding notification. | `INVALID_STATE_TRANSITION` or `CONFLICT_OVERLAP`. |
-| `approveReservation(id)` | Reservation is `PENDING_APPROVAL`; `now < startTime` and review deadline. | Becomes `CONFIRMED`; sends confirmation notification. | At or after expiry boundary, becomes `EXPIRED` (committed: `noRollbackFor`, DEF-C08-01), notifies after commit, and throws `APPROVAL_WINDOW_EXPIRED`. |
-| `rejectReservation(id)` | Reservation is `PENDING_APPROVAL`. | Becomes `REJECTED`; sends rejection notification. | `INVALID_STATE_TRANSITION`. |
+| `createReservation(form, zone)` | Valid vehicle/user; `start < end`; `start >= now + 2h`; duration `<= 14 days`. | Converts the times to UTC and persists a `DRAFT` reservation. | `INVALID_INTERVAL`, `INSUFFICIENT_LEAD_TIME`, `MAXIMUM_DURATION_EXCEEDED`, or inactive-resource error. |
+| `isAvailable(vehicleId, start, end)` | `start < end`; `start >= now + 2h`; duration `<= 14 days`; vehicle is active. | Returns availability based on blocking overlap query; drafts do not block. | Same interval validation failures. |
+| `confirmReservation(id)` | Reservation is `DRAFT`; vehicle is active. | Standard vehicle becomes `CONFIRMED`; approval-required vehicle becomes `PENDING_APPROVAL` with review deadline. Sends the corresponding notification. | `INVALID_STATE_TRANSITION`, `RESOURCE_INACTIVE`, `START_MUST_BE_FUTURE` or `CONFLICT_OVERLAP`. |
+| `approveReservation(id)` | Reservation is `PENDING_APPROVAL`; `now < startTime` and review deadline. | Becomes `CONFIRMED`; sends confirmation notification. | At or after expiry boundary, becomes `EXPIRED` (committed: `noRollbackFor`, DEF-C08-01), notifies after commit, and throws `APPROVAL_WINDOW_EXPIRED`. Otherwise `CONFLICT_OVERLAP`, `RESOURCE_INACTIVE` or `INVALID_STATE_TRANSITION`. |
+| `rejectReservation(id)` | Reservation is `PENDING_APPROVAL`. | Becomes `REJECTED`; sends rejection notification. | `INVALID_STATE_TRANSITION`, or `REJECTION_WINDOW_CLOSED` at or after the start. |
 | `cancelReservation(id)` | Reservation is cancellable and `now < startTime`; for `CONFIRMED` `now < startTime − 2h` (BR-03 v0.4). | Becomes `CANCELLED`; sends cancellation notification and releases its lock. | `CANCELLATION_WINDOW_CLOSED`, `CANCELLATION_CUTOFF_REACHED` (confirmed, inside the cut-off), `ALREADY_CANCELLED` or `INVALID_STATE_TRANSITION`. |
 
 ### Algorithm / decision logic
 
 ```text
+create(form, zone):
+    start, end = UserTime(zone).toUtc(form.start, form.end)
+    validateWindow(start, end, now)
+    persist DRAFT
+
 validateWindow(start, end, now):
     if start or end is null, or start >= end:
         fail INVALID_INTERVAL
-    if start <= now:
-        fail START_MUST_BE_FUTURE
+    if start < now + 2 hours:
+        fail INSUFFICIENT_LEAD_TIME
     if duration(start, end) > 14 days:
-        fail MAX_DURATION_EXCEEDED
+        fail MAXIMUM_DURATION_EXCEEDED
 
 confirm(draft):
     if draft.state != DRAFT:
         fail INVALID_STATE_TRANSITION
+    lock vehicle row
+    if not vehicle.active:
+        fail RESOURCE_INACTIVE
+    if now >= draft.start:
+        fail START_MUST_BE_FUTURE
     if repository.hasStateConflict(vehicle, interval, draft.id):
         fail CONFLICT_OVERLAP
     if vehicle.requiresApproval:
@@ -223,11 +238,15 @@ confirm(draft):
         notify confirmed
 
 approve(pending):
+    if pending.state != PENDING_APPROVAL:
+        fail INVALID_STATE_TRANSITION
     if now >= pending.start or now >= pending.reviewDeadline:
         pending.state = EXPIRED
         notify expired
         fail APPROVAL_WINDOW_EXPIRED
-    re-check blocking overlap
+    lock vehicle row
+    re-check blocking overlap, else fail CONFLICT_OVERLAP
+    if not vehicle.active: fail RESOURCE_INACTIVE
     pending.state = CONFIRMED
     notify confirmed
 ```
@@ -237,7 +256,7 @@ approve(pending):
 ```text
 ViewController
   -> ReservationService.confirmReservation(id)
-  -> ReservationService.findById(id)
+  -> ReservationRepository.findByIdForUpdate(id)
   -> VehicleService.findByIdForUpdate(vehicleId)
   -> ReservationRepository.hasStateConflict(vehicleId, start, end, id)
   -> Reservation.requestApproval(now)
@@ -289,7 +308,7 @@ The system also needs to remain understandable to a small development group whil
 ### Decision
 We will build the application as a single Spring Boot monolith, using:
 
-- Java 21 + Spring Boot 3
+- Java 21 + Spring Boot 4
 - PostgreSQL as the only persistent data store
 - package-by-feature organization (`cz.vsb.autarepo.autorepo.feature.*`)
 - strict downward layer flow: `Controller -> Service -> Repository -> Database`

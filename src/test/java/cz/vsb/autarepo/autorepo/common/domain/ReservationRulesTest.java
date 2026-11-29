@@ -1,12 +1,14 @@
 package cz.vsb.autarepo.autorepo.common.domain;
 
 import cz.vsb.autarepo.autorepo.feature.reservation.ReservationState;
+import cz.vsb.autarepo.autorepo.common.exception.DomainErrorMessages;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ReservationRulesTest {
     private final ReservationRules rules = new ReservationRules();
@@ -90,5 +92,15 @@ class ReservationRulesTest {
             assertThat(ReservationRules.cancellationRejectionCode(state, start, start))
                     .isEqualTo("CANCELLATION_WINDOW_CLOSED");
         }
+    }
+
+    @Test
+    void tooLongReservationHasReadableMessage() {
+        LocalDateTime now = LocalDateTime.of(2026, 1, 1, 8, 0);
+        LocalDateTime start = now.plusDays(1);
+
+        assertThatThrownBy(() -> new ReservationRules().validateReservationWindow(start, start.plusDays(15), now))
+                .satisfies(e -> assertThat(DomainErrorMessages.resolve(e.getMessage()))
+                        .isEqualTo("Reservation duration cannot exceed 14 days."));
     }
 }

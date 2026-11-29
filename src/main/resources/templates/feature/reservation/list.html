@@ -11,6 +11,7 @@
   <div>
     <h1 class="text-2xl font-bold tracking-tight">Reservations</h1>
     <p class="text-sm text-base-content/70 mt-1">Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel</p>
+    <p class="text-xs text-base-content/60 mt-1" th:text="|Times are entered and shown in ${userTime.zone}|"></p>
   </div>
 
   <!-- Step 1 & 2: Form -->
@@ -19,6 +20,12 @@
       <h2 class="card-title text-lg">Step 1 & 2: Check Availability and Create Draft</h2>
       <form id="reservationForm" th:object="${reservationForm}" method="post"
             class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div th:if="${#fields.hasErrors('*')}" class="alert alert-error md:col-span-2">
+          <ul>
+            <li th:each="error : ${#fields.errors('*')}" th:text="${error}">Error</li>
+          </ul>
+        </div>
+
         <!-- Vehicle -->
         <div class="form-control">
           <label class="label"><span class="label-text">Vehicle</span></label>
@@ -122,8 +129,8 @@
               <span th:text="${reservation.vehicle.brand + ' ' + reservation.vehicle.model}"></span>
               <span th:if="${reservation.vehicle.requiresApproval}" class="badge badge-xs badge-secondary">Luxury</span>
             </td>
-            <td th:text="${#temporals.format(reservation.startTime, 'dd.MM.yyyy HH:mm')}"></td>
-            <td th:text="${#temporals.format(reservation.endTime, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${userTime.format(reservation.startTime)}"></td>
+            <td th:text="${userTime.format(reservation.endTime)}"></td>
             <td><span th:replace="~{components/status :: reservationState(${reservation.state})}"></span></td>
             <td class="flex gap-2">
               <form th:action="@{/reservations/{id}/confirm(id=${reservation.id})}" method="post">
@@ -166,8 +173,8 @@
             <td th:text="${res.id}" class="font-mono"></td>
             <td th:text="${res.vehicle.brand + ' ' + res.vehicle.model}"></td>
             <td th:text="${res.user.fullName}"></td>
-            <td th:text="${#temporals.format(res.startTime, 'dd.MM.yyyy HH:mm')}"></td>
-            <td th:text="${#temporals.format(res.endTime, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${userTime.format(res.startTime)}"></td>
+            <td th:text="${userTime.format(res.endTime)}"></td>
             <td class="flex gap-2">
               <form th:action="@{/reservations/{id}/approve(id=${res.id})}" method="post">
                 <button type="submit" class="btn btn-xs btn-success">Approve</button>
@@ -208,8 +215,8 @@
             <td class="font-mono" th:text="${reservation.id}"></td>
             <td th:text="${reservation.vehicle.brand + ' ' + reservation.vehicle.model}"></td>
             <td th:text="${reservation.user.fullName}"></td>
-            <td th:text="${#temporals.format(reservation.startTime, 'dd.MM.yyyy HH:mm')}"></td>
-            <td th:text="${#temporals.format(reservation.endTime, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${userTime.format(reservation.startTime)}"></td>
+            <td th:text="${userTime.format(reservation.endTime)}"></td>
             <td>
               <span th:replace="~{components/status :: reservationState(${reservation.state})}"></span>
             </td>

@@ -11,7 +11,7 @@
 ## Technology Stack
 
 - **Runtime:** Java 21 (LTS)
-- **Framework:** Spring Boot 4.1.1 (parent POM; earlier docs said 3.x)
+- **Framework:** Spring Boot 4.1.1 (parent POM)
   - `spring-boot-starter-web` (Spring MVC controllers & view resolution)
   - `spring-boot-starter-thymeleaf` (Server-side rendered HTML UI)
   - `spring-boot-starter-data-jpa` (Hibernate ORM & automated repositories)
@@ -21,7 +21,8 @@
   - **Template Engine:** Thymeleaf
   - **CSS Framework:** Tailwind CSS (via CDN)
   - **Component Library:** DaisyUI (via CDN, semantic utility classes `btn`, `table`, `card`, `alert`, `badge`)
-  - **Theme Preset:** DaisyUI built-in theme (e.g., `dim` or `nord` declared via `data-theme`)
+  - **Theme Preset:** DaisyUI built-in theme `dim` (declared via `data-theme`)
+  - **Partial updates:** HTMX (via CDN)
 - **Database:** PostgreSQL 16 (executed via Docker Compose)
 - **Database Management:** pgAdmin 4 (executed via Docker Compose)
 - **Testing:** JUnit 5 + Spring Boot Starter Test
@@ -32,6 +33,8 @@
 ---
 
 ## CP1 Walking Skeleton
+
+> Historical milestone. Today `POST /reservations` creates a `DRAFT`; confirmation is a separate step (see `docs/specification/operations/`).
 
 - **POST `/reservations`**
   - Validate input & constraints (advance window $\ge$ 2 hours, max duration $\le$ 14 days, no overlapping bookings for the vehicle).
@@ -190,6 +193,10 @@ java -jar target/autorepo-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
 ```
 
 Smoke check: `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/reservations` prints `200`.
+
+## Time zones
+
+Timestamps are stored and compared in **UTC**. The pages accept and show times in the browser's time zone (`tz` cookie, fallback `Europe/Prague`); direct SQL therefore uses UTC. A database filled before this behaviour (DEF-C09-01) shows old rows shifted by the UTC offset; reset it with `docker compose down -v`, which deletes all local data.
 
 ## 4. See the CR-08 cancellation cut-off in the UI
 

@@ -2,14 +2,14 @@ flowchart TD
     startNode((Start)) --> ReceiveCancel["Receive Cancel Request<br>(reservation_id)"]
 
     ReceiveCancel --> FindRes{"Reservation<br>exists?"}
-    FindRes -- No --> ErrNotFound["Return error:<br>RESERVATION_NOT_FOUND"]
+    FindRes -- No --> ErrNotFound["Return error:<br>reservation not found"]
     ErrNotFound --> endErr1((End With Error))
 
-    FindRes -- Yes --> CheckEligible{"Is state in<br>{DRAFT, PENDING_APPROVAL, CONFIRMED}?"}
-    CheckEligible -- No / Terminal State --> ErrState["Return error:<br>INVALID_STATE_TRANSITION<br>(Already CANCELLED, REJECTED, EXPIRED)"]
-    ErrState --> endErr2((End With Error))
+    FindRes -- Yes --> CheckCancelled{"Already<br>CANCELLED?"}
+    CheckCancelled -- Yes --> ErrCancelled["Return error:<br>ALREADY_CANCELLED"]
+    ErrCancelled --> endErr5((End With Error))
 
-    CheckEligible -- Yes --> CheckTime{"Is currentTime < startTime?<br>(Strict window check per BR-03)"}
+    CheckCancelled -- No --> CheckTime{"Is currentTime < startTime?<br>(Strict window check per BR-03)"}
     CheckTime -- No (currentTime >= start) --> ErrTimePassed["Return error:<br>CANCELLATION_WINDOW_CLOSED"]
 ErrTimePassed --> endErr3((End With Error))
 
@@ -17,7 +17,11 @@ CheckTime -- Yes --> CheckCutoff{"State is CONFIRMED and<br>currentTime >= start
 CheckCutoff -- Yes --> ErrCutoff["Return error:<br>CANCELLATION_CUTOFF_REACHED<br>(state stays CONFIRMED)"]
 ErrCutoff --> endErr4((End With Error))
 
-CheckCutoff -- No --> TransitionCancel["Set state = CANCELLED"]
+CheckCutoff -- No --> CheckEligible{"Is state in<br>{DRAFT, PENDING_APPROVAL, CONFIRMED}?"}
+CheckEligible -- No --> ErrState["Return error:<br>INVALID_STATE_TRANSITION<br>(REJECTED, EXPIRED)"]
+ErrState --> endErr2((End With Error))
+
+CheckEligible -- Yes --> TransitionCancel["Set state = CANCELLED"]
 TransitionCancel --> ReleaseAllocation{"Was previous state<br>CONFIRMED or PENDING_APPROVAL?"}
 
 ReleaseAllocation -- Yes --> FreeResource["Release car allocation / soft-lock<br>(Car becomes AVAILABLE for interval)"]

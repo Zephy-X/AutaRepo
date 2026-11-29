@@ -2,7 +2,7 @@ flowchart TD
     startNode((Start)) --> ReceiveConfirm["Receive Confirm Request<br>(reservation_id)"]
 
     ReceiveConfirm --> FindReservation{"Reservation<br>exists?"}
-    FindReservation -- No --> ErrNotFound["Return error:<br>RESERVATION_NOT_FOUND"]
+    FindReservation -- No --> ErrNotFound["Return error:<br>reservation not found"]
     ErrNotFound --> endErr1((End With Error))
 
     FindReservation -- Yes --> CheckState{"Is current state<br>== DRAFT?"}
@@ -14,10 +14,10 @@ flowchart TD
     ErrCarInactive --> endErr3((End With Error))
 
     CheckCarActive -- Yes --> CheckTime{"Is currentTime < startTime?"}
-    CheckTime -- No --> ErrTime["Return error:<br>START_TIME_PASSED"]
+    CheckTime -- No --> ErrTime["Return error:<br>START_MUST_BE_FUTURE"]
     ErrTime --> endErr4((End With Error))
 
-    CheckTime -- Yes --> LockCheck["Begin Atomic Conflict Check<br>(Evaluated under BR-02)"]
+    CheckTime -- Yes --> LockCheck["Lock the car row, then check conflicts<br>in one transaction (BR-02)"]
     LockCheck --> DetectCollision{"Any overlapping<br>CONFIRMED or PENDING_APPROVAL<br>reservation for this Car?"}
 
     DetectCollision -- Yes / Collision --> ErrConflict["Return error:<br>CONFLICT_OVERLAP<br>(Reservation remains DRAFT)"]

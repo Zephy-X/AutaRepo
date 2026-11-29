@@ -1,5 +1,7 @@
 # System Operations Summary (OP-01 – OP-07)
 
+> Actors describe the intended roles. Roles are intentionally not enforced for now (see OP-05 and OP-06).
+
 | Op ID | Operation Name | Primary Actor | Trigger Event | Allowed Input State(s) | Resulting Output State | Key Side Effect on Inventory |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **OP-01** | Create Reservation | User | Adds car interval to basket | *None* (New Record) | `DRAFT` | No lock; records booking intent only. |

@@ -10,6 +10,7 @@
         <div>
             <h1 class="text-2xl font-bold">Approval queue</h1>
             <p class="text-sm text-base-content/70">Luxury and restricted reservations awaiting review.</p>
+            <p class="text-xs text-base-content/60" th:text="|Times shown in ${userTime.zone}|"></p>
         </div>
         <a th:href="@{/reservations}" class="btn btn-outline btn-sm">Back to reservations</a>
     </div>
@@ -37,8 +38,8 @@
                             <div class="text-xs text-base-content/70" th:text="${reservation.vehicle.licensePlate}"></div>
                         </td>
                         <td th:text="${reservation.user.fullName}"></td>
-                        <td th:text="${#temporals.format(reservation.startTime, 'dd.MM.yyyy HH:mm') + ' - ' + #temporals.format(reservation.endTime, 'dd.MM.yyyy HH:mm')}"></td>
-                        <td th:text="${reservation.reviewDeadline != null ? #temporals.format(reservation.reviewDeadline, 'dd.MM.yyyy HH:mm') : '-'}"></td>
+                        <td th:text="${userTime.format(reservation.startTime) + ' - ' + userTime.format(reservation.endTime)}"></td>
+                        <td th:text="${userTime.format(reservation.reviewDeadline)}"></td>
                         <td th:replace="~{components/badge :: reservationStateBadge(${reservation.state})}"></td>
                         <td class="flex gap-2">
                             <form th:action="@{/reservations/{id}/approve(id=${reservation.id})}" method="post">

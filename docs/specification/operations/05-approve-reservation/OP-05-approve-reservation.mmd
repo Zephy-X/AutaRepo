@@ -1,25 +1,25 @@
 flowchart TD
     startNode((Start: Approver clicks Approve)) --> Retrieve["Retrieve Reservation by ID"]
     Retrieve --> CheckExists{"Reservation<br>exists?"}
-    CheckExists -- No --> ErrNotFound["Reject: RESERVATION_NOT_FOUND"]
+    CheckExists -- No --> ErrNotFound["Reject: reservation not found"]
     ErrNotFound --> endErr1((End With Error))
 
-    CheckExists -- Yes --> CheckRole{"User has Approver Role?"}
-    CheckRole -- No --> ErrAccess["Reject: ACCESS_DENIED"]
-    ErrAccess --> endErr2((End With Error))
-
-    CheckRole -- Yes --> CheckState{"State == PENDING_APPROVAL?"}
+    CheckExists -- Yes --> CheckState{"State == PENDING_APPROVAL?"}
     CheckState -- No --> ErrState["Reject: INVALID_STATE_TRANSITION"]
     ErrState --> endErr3((End With Error))
 
-    CheckState -- Yes --> CheckActive{"Target Car is Active?"}
+    CheckState -- Yes --> CheckTime{"currentTime before startTime<br>AND reviewDeadline?"}
+    CheckTime -- No --> ErrExpired["Commit state = EXPIRED, notify,<br>reject: APPROVAL_WINDOW_EXPIRED"]
+    ErrExpired --> endErr5((End With Error))
+
+    CheckTime -- Yes --> CheckConflict{"Lock car row:<br>overlapping blocking reservation?"}
+    CheckConflict -- Yes --> ErrConflict["Reject: CONFLICT_OVERLAP"]
+    ErrConflict --> endErr6((End With Error))
+
+    CheckConflict -- No --> CheckActive{"Target Car is Active?"}
     CheckActive -- No --> ErrInactive["Reject: RESOURCE_INACTIVE"]
     ErrInactive --> endErr4((End With Error))
 
-    CheckActive -- Yes --> CheckTime{"currentTime < startTime?"}
-    CheckTime -- No --> ErrExpired["Reject: APPROVAL_WINDOW_EXPIRED<br>Trigger OP-07 (State -> EXPIRED)"]
-    ErrExpired --> endErr5((End With Error))
-
-    CheckTime -- Yes --> PromoteState["Set state = CONFIRMED<br>- Convert soft-lock to hard allocation<br>- Record approver_id & approvedAt"]
+    CheckActive -- Yes --> PromoteState["Set state = CONFIRMED<br>- Convert soft-lock to hard allocation<br>- Record approvedAt<br>- Dispatch confirmation notification"]
     PromoteState --> ReturnSuccess["Return record (CONFIRMED)"]
     ReturnSuccess --> endSuccess((Success))

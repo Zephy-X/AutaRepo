@@ -1,5 +1,7 @@
 # OP-06 — Reject Reservation
 
+> **Implementation status:** roles are **intentionally out of scope for now**: no actor is checked (`ACCESS_DENIED` is never returned). Rejection metadata (approver ID, timestamp, reason) is not stored. The state check, the start-time limit (DEF-C09-02), the lock release and the notification are implemented.
+
 ### Goal / User Value
 An authorized Approver (Fleet Manager) declines a pending luxury vehicle reservation, releasing the provisional soft-lock immediately so the vehicle becomes available to others.
 
@@ -39,7 +41,7 @@ Authorized Approver submits a rejection decision with an optional reason for an 
 6. System returns the updated Reservation with state `REJECTED`.
 
 ### Alternative / Failure Outcomes
-* **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected with `RESERVATION_NOT_FOUND`.
+* **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected as not found (`ResourceNotFoundException`).
 * **Unauthorized Actor**: Requesting user lacks approver privileges $\rightarrow$ rejected with `ACCESS_DENIED`.
 * **Invalid Source State**: Reservation is not in `PENDING_APPROVAL` $\rightarrow$ rejected with `INVALID_STATE_TRANSITION`.
 * **Window Closed**: $\text{currentTime} \ge \text{Reservation.startTime} \rightarrow$ rejected with `REJECTION_WINDOW_CLOSED`.

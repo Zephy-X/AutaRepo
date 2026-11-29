@@ -1,5 +1,7 @@
 # Project Frame (Baseline v0.3)
 
+> The frame is kept current with the code where marked. Roles and approver authorization are **intentionally out of scope for now**. The C08 sections below are dated records and describe the state at that time.
+
 ## Reservation domain
 
 Shared vehicle / car reservation fleet with tiered luxury/restricted approval governance, exclusive soft-locking, and automated background expiration.
@@ -16,9 +18,9 @@ A web-based reservation platform for individuals and organizations to check avai
 
 ## Core concepts
 
-- **Resource (Vehicle)**: The car being reserved (`id`, `brand`, `model`, `licensePlate`, `isActive`, `requiresApproval` / luxury classification).
+- **Resource (Vehicle)**: The car being reserved (`id`, `brand`, `model`, `year`, `vin`, `licensePlate`, `isActive`, `requiresApproval` / luxury classification).
 - **Reservation**: The reservation record with a half-open time range `[startTime, endTime)`, links to Resource and User, and an operational lifecycle status.
-- **User**: The client creating and interacting with reservations (includes role and approver privilege markers).
+- **User**: The client creating and interacting with reservations (name, email, driver license number; roles are intentionally out of scope for now).
 - **ReservationState**: Lifecycle enum (`DRAFT`, `PENDING_APPROVAL`, `CONFIRMED`, `REJECTED`, `CANCELLED`, `EXPIRED`).
 - **Soft-Lock**: An exclusive provisional hold established during `PENDING_APPROVAL` that blocks `OP-02 Availability` and prevents any concurrent user from taking the slot while review is underway.
 - **Hard-Lock**: A permanent, committed allocation (`CONFIRMED`) that guarantees the vehicle for the scheduled interval.
@@ -36,8 +38,8 @@ A web-based reservation platform for individuals and organizations to check avai
 
 ## Persistent state
 
-- **Vehicle**: `id` (PK), `brand`, `model`, `vin`, `licensePlate`, `isActive` (boolean), `requiresApproval` (boolean flag denoting approval gate requirement).
-- **User**: `id` (PK), `fullName`, `email`, `role` (enum / identifier for approver privileges).
+- **Vehicle**: `id` (PK), `brand`, `model`, `year`, `vin`, `licensePlate`, `isActive` (boolean), `requiresApproval` (boolean flag denoting approval gate requirement).
+- **User**: `id` (PK), `fullName`, `email`, `driverLicenseNumber`. No `role` field yet.
 - **Reservation**: `id` (PK), `vehicle_id` (FK), `user_id` (FK), `startTime` (timestamp), `endTime` (timestamp), `state` (enum: `DRAFT`, `PENDING_APPROVAL`, `CONFIRMED`, `REJECTED`, `CANCELLED`, `EXPIRED`), `reviewDeadline` (timestamp, set upon submission to `PENDING_APPROVAL`), `approver_id` (FK, nullable), `approvedAt` (timestamp, nullable), `submittedAt` (timestamp, nullable), `createdAt` (timestamp).
 
 ## State-changing operations
@@ -70,7 +72,7 @@ A web-based reservation platform for individuals and organizations to check avai
 
 ## Domain-specific business rule
 
-- **BR-Domain (Lead Time & Max Duration)**: A reservation cannot be created in the past (`startTime > currentTime`), and the reservation duration must strictly satisfy `0 < (endTime - startTime) <= 14 days`.
+- **BR-Domain (Lead Time & Max Duration)**: A reservation must start at least 2 hours ahead (`startTime >= currentTime + 2h`), and the reservation duration must strictly satisfy `0 < (endTime - startTime) <= 14 days`.
 
 ## External / system boundary
 
@@ -80,8 +82,8 @@ A web-based reservation platform for individuals and organizations to check avai
 ## Assumptions
 
 - Approvers inherit all permissions of standard Users via actor generalization.
-- Background worker execution for `OP-07` runs on fixed cron intervals supplemented by lazy evaluation checks during access.
-- Standard UTC timestamps are used for all temporal comparisons.
+- Background worker execution for `OP-07` runs at a fixed rate (60 s by default), supplemented by a lazy evaluation check in `OP-05`.
+- Standard UTC timestamps are used for all temporal comparisons and for storage. Users enter and read times in their browser's time zone (DEF-C09-01).
 
 ## Resolved architectural unknowns (from v0.2)
 
@@ -254,3 +256,25 @@ Signed: Adam Murcko, 2026-11-15
 - **Clock drift (R-05):** the service uses the UTC `Clock`, but `DataInitializer`, `ReservationLifecycleIntegrationTest` and `list.html` (`#temporals.createNow()`) use JVM-local time.
 - **BR-03 text vs. code:** BR-03 item 4 said re-cancel → `INVALID_STATE_TRANSITION`; the code returns `ALREADY_CANCELLED`. **Resolved in BR-03 v0.4**: the text now follows AC-07.
 - **Concurrency (R-01):** no parallel-confirm race test has been executed yet.
+
+## DEF-C09-01 — Entered local times were interpreted as UTC
+
+- **Observed (manual check, 2026-11-29, viewer in Czech winter time):** form times were stored unchanged and compared with the UTC `Clock`. The 2 h cancellation cut-off (BR-03) and the booking time checks were shifted by the viewer's UTC offset: effectively 1 h in winter and 0 h in summer for the cut-off.
+- **Decision:** keep UTC for storage and rules; convert at the web boundary using the **viewer's** time zone. **Owner:** Radim Pukalík. **Date:** 2026-11-29.
+- **Fix:** `layout/base.html` stores the browser's IANA zone in the `tz` cookie. `common.time.UserTime` converts form input to UTC (create, availability) and stored values back for display (list, detail, approvals, form defaults). The pages name the zone. Only the zone comes from the browser; "now" is the server clock.
+- **Fallback:** missing or unknown zone = `Europe/Prague`.
+- **Clock changes:** a skipped wall-clock time moves forward by the gap; a repeated one uses its first occurrence. Durations (14-day maximum) are elapsed time, so 14 calendar days across the autumn change exceed the limit by 1 h and are rejected.
+- **Existing data:** not migrated. Rows created before the fix hold local wall-clock values and are displayed shifted by the offset.
+- **Verification:** `UserTimeTest`, `ReservationUserTimeZoneIntegrationTest` (H2). The cookie script has no automated test.
+
+## DEF-C09-02 to DEF-C09-04 — Defects found in the documentation audit
+
+**Owner:** Radim Pukalík. **Date:** 2026-11-29. **Verification:** `ReservationC09DefectIntegrationTest` (all four cases failed before the fix and pass after it, on H2 and PostgreSQL 16).
+
+| ID | Observed | Fix |
+|---|---|---|
+| DEF-C09-02 | A pending request could be rejected at or after its start, contrary to REQ-07 | `rejectReservation` refuses with `REJECTION_WINDOW_CLOSED`; the state is unchanged until the expiry sweep |
+| DEF-C09-03 | Creating a draft for an inactive car showed the generic 500 page | The controller shows the message in the form. The form now lists validation errors, which it did not display before |
+| DEF-C09-04 | Approve, reject, cancel or confirm could overwrite a concurrent transition of the same reservation, for example the expiry sweep | State changes and the sweep take a row lock on the reservation (lock order: reservation, then vehicle); the later operation sees the new state |
+
+**Scope decision:** the approver role stays unimplemented by choice for now.

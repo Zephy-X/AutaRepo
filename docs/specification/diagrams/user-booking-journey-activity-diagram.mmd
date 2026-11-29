@@ -1,26 +1,28 @@
 %%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 30, "rankSpacing": 45}}}%%
 flowchart TD
     Start((Start)) --> Browse["Browse vehicles<br/>and choose interval"]
-    Browse --> Availability["OP-02<br/>Check availability"]
+    Browse --> ConvertQuery["Convert local interval to UTC<br/>(viewer's time zone)"]
+    ConvertQuery --> Availability["OP-02<br/>Check availability"]
     Availability --> Available{"Vehicle available?"}
     Available -- No --> Browse
-    Available -- Yes --> Create["OP-01<br/>Create reservation"]
+    Available -- Yes --> ConvertDraft["Convert local start/end to UTC<br/>(viewer's time zone)"]
+    ConvertDraft --> Create["OP-01<br/>Create reservation"]
     Create --> Draft["Reservation = DRAFT<br/>vehicle is not locked"]
     Draft --> Continue{"Continue to confirmation?"}
     Continue -- No --> CancelDraft["OP-04 cancel<br/>state = CANCELLED"]
     CancelDraft --> EndCancel((End))
     Continue -- Yes --> Confirm["OP-03<br/>Confirm reservation"]
-    Confirm --> Approval{"requiresApproval?"}
-
-    Approval -- No --> Conflict["Check confirmed overlap"]
+    Confirm --> Conflict["Check blocking overlap<br/>(confirmed or pending)"]
     Conflict --> ConflictFound{"Overlap found?"}
     ConflictFound -- Yes --> Retry["Remain DRAFT<br/>show conflict"]
     Retry --> Browse
-    ConflictFound -- No --> Confirmed["state = CONFIRMED<br/>vehicle allocation locked"]
+    ConflictFound -- No --> Approval{"requiresApproval?"}
+
+    Approval -- No --> Confirmed["state = CONFIRMED<br/>vehicle allocation locked"]
 
     Approval -- Yes --> Pending["state = PENDING_APPROVAL<br/>queue for approver"]
     Pending --> Decision{"Approver decision<br/>before start?"}
-    Decision -- Approve --> ApprovalConflict["Check confirmed overlap"]
+    Decision -- Approve --> ApprovalConflict["Check blocking overlap"]
     ApprovalConflict --> ApprovalConflictFound{"Overlap found?"}
     ApprovalConflictFound -- Yes --> Decision
     ApprovalConflictFound -- No --> Confirmed
@@ -28,7 +30,7 @@ flowchart TD
     Decision -- Expired --> Expired["state = EXPIRED"]
     Decision -- Cancel --> CancelPending["state = CANCELLED"]
 
-    Confirmed --> Change{"Cancel before start?"}
+    Confirmed --> Change{"Cancel at least 2h<br/>before start?"}
     Change -- No --> Pickup["Pick up vehicle<br/>and complete trip"]
     Pickup --> EndSuccess((End))
     Change -- Yes --> CancelConfirmed["OP-04 cancel<br/>release allocation"]
@@ -44,7 +46,7 @@ flowchart TD
     classDef decision fill:#ffedd5,stroke:#ea580c,color:#7c2d12
     classDef error fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
     class Start,EndCancel,EndSuccess,EndRejected,EndExpired startEnd
-    class Browse,Availability,Create,Confirm,Pickup action
+    class Browse,ConvertQuery,Availability,ConvertDraft,Create,Confirm,Pickup action
     class Draft,Confirmed,Pending,CancelDraft,CancelPending,CancelConfirmed state
     class Available,Continue,Approval,ConflictFound,Decision,ApprovalConflictFound,Change decision
     class Retry,Rejected,Expired error

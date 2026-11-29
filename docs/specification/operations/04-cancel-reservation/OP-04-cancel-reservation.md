@@ -33,13 +33,13 @@ User or Approver submits a cancellation request for an existing reservation by i
 ### Main Success Scenario
 1. Actor submits cancellation request with `reservation_id`.
 2. System retrieves Reservation record.
-3. System verifies state is `DRAFT`, `PENDING_APPROVAL`, or `CONFIRMED`.
-4. System verifies temporal constraint: $\text{currentTime} < \text{Reservation.startTime}$, and for `CONFIRMED` additionally $\text{currentTime} < \text{Reservation.startTime} - 2\text{ h}$.
+3. System verifies the reservation is not already `CANCELLED`.
+4. System verifies temporal constraint: $\text{currentTime} < \text{Reservation.startTime}$, and for `CONFIRMED` additionally $\text{currentTime} < \text{Reservation.startTime} - 2\text{ h}$; the state must be `DRAFT`, `PENDING_APPROVAL`, or `CONFIRMED`.
 5. System updates $\text{Reservation.state} = \text{CANCELLED}$ and releases any held lock.
 6. System returns the updated Reservation record with state `CANCELLED`.
 
 ### Alternative / Failure Outcomes
-* **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected with `RESERVATION_NOT_FOUND`.
-* **Terminal State / Re-cancellation**: state already `CANCELLED` $\rightarrow$ rejected with `ALREADY_CANCELLED`; state `REJECTED` or `EXPIRED` $\rightarrow$ rejected with `INVALID_STATE_TRANSITION`.
+* **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected as not found (`ResourceNotFoundException`).
+* **Terminal State / Re-cancellation**: state already `CANCELLED` $\rightarrow$ rejected with `ALREADY_CANCELLED`; state `REJECTED` or `EXPIRED` $\rightarrow$ rejected with `INVALID_STATE_TRANSITION` before the start time, and with `CANCELLATION_WINDOW_CLOSED` at or after it (the time check comes first).
 * **Trip Already Started / Passed**: $\text{currentTime} \ge \text{Reservation.startTime} \rightarrow$ rejected with `CANCELLATION_WINDOW_CLOSED`; state unchanged.
 * **Cut-off Reached (CR-08)**: state is `CONFIRMED` and $\text{Reservation.startTime} - 2\text{ h} \le \text{currentTime} < \text{Reservation.startTime} \rightarrow$ rejected with `CANCELLATION_CUTOFF_REACHED` (message: "Confirmed reservations cannot be cancelled less than 2 hours before start. Please contact the fleet manager."); state stays `CONFIRMED`, the hard-lock is kept and OP-02 keeps reporting the interval as unavailable.
