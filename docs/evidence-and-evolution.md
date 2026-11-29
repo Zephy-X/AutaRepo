@@ -381,3 +381,57 @@ Observation for the second machine: `docker-compose.yml` fixes the container nam
 - [ ] Independent clean checkout by another person: **NOT RUN** (author-machine clean clone PASS)
 - [ ] Peer review of the implementation diff: **NOT RUN**
 - [x] Release decision with artifact identity and known risks: **CONDITIONAL**
+
+---
+
+## C10 — What happened in the system, and how can we tell?
+
+**Tested commits:** [`a8a5c56`](https://github.com/Zephy-X/AutaRepo/commit/a8a5c56f73e56e2ac8700efaa7084764bf85a614) (first pass) and [`531357e`](https://github.com/Zephy-X/AutaRepo/commit/531357e98a1a76cb992fc95c720b4c74382305a4) (after adding one log event; all four trials repeated). Run on 2026-11-29 by Radim Pukalík.
+**Setup:** disposable stack, separate from the development database: own Docker network, PostgreSQL 16.15 container `c10_postgres` (database `autorepo_c10`, random password, never printed), the built jar in container `c10_app` on port 18090, profile `local` (seed data). SQL logging (`show_sql`) switched off for readability. Requests sent with `curl` and the `tz=Europe/Prague` cookie; state read with `psql` in the database container.
+**Evidence:** scripts [`stack.sh`](evidence/c10/stack.sh), [`trials.sh`](evidence/c10/trials.sh), [`http.sh`](evidence/c10/http.sh); transcripts [`run-a8a5c56.txt`](evidence/c10/run-a8a5c56.txt), [`run-531357e.txt`](evidence/c10/run-531357e.txt).
+
+| Situation | Expected and actual outcome | How correctness was verified | What do logs show / is logging needed? |
+|---|---|---|---|
+| **Successful confirmation** | Expected: draft for the Golf, 16.12. 10:00–12:00 Prague, is created; confirm returns "Reservation confirmed"; stored as `CONFIRMED` 09:00–11:00 UTC. **Actual: as expected** (both commits). **PASS** | HTTP `302` + flash message; `psql`: row `CONFIRMED`, UTC times, `approved_at` set | One `INFO` line from the notification stub. Not needed for correctness; the response and the row prove it. At `a8a5c56` the line contained the user's full name and the VIN, so it was changed to IDs |
+| **Conflict rejected** | Expected: overlapping draft (11:00–13:00) is created, confirm is refused, it stays `DRAFT`, the first booking stays `CONFIRMED`. **Actual: as expected**, message "Vehicle conflict: another reservation was confirmed or is awaiting approval for this time slot." **PASS** | Flash message; `psql`: `3=CONFIRMED, 4=DRAFT`, exactly 1 blocking row overlapping the slot | **Nothing logged, and none needed.** An ordinary business rejection: the user sees why, the state shows nothing changed, and there is no audit requirement for refused bookings. A log line per refusal would be noise |
+| **Technical failure and recovery** | Expected: with the database stopped, a create request fails with an error page, writes nothing, the app keeps running and works again after the database is back. **Actual at `a8a5c56`:** error page after a 30 s pool timeout, but with **HTTP 200**, and the logs had no record of which request failed. **Actual at `531357e`:** HTTP **500** error page, one `ERROR` record; nothing written; after restart a new create + confirm worked. **PASS** at `531357e` | Write outcome checked in `psql` after restoring (`rows for 18.12.: 0`), **not by retrying**; container status `running` during the outage; new create + confirm after restore with state check | **Needed, and was missing.** At `a8a5c56` only pool warnings: time (13:46:40–13:47:10) and `SQLState 08001`, but no operation, exception or outcome, because `GlobalExceptionHandler` swallowed the exception. Added one event (excerpt below). The automatic reconnect is not logged; recovery was shown by the next successful request |
+| **Application restart** | Expected: graceful stop (`docker stop`, SIGTERM) and start; seeding skipped; confirmed bookings still present; a further operation works. **Actual: as expected**; exit code 143, back in 10 s, cancelling draft #4 worked. **PASS** | `psql` state list identical before and after (`1,3,5=CONFIRMED`); detail page of #3 shows `Confirmed`; cancel → `CANCELLED` in `psql` | Spring and Hikari log the whole cycle (excerpt below). Enough; no event added. The logs show that the app restarted, not that data survived: that came from `psql` |
+
+**Log excerpts (`531357e`).** Technical failure, the event added in C10 (stack trace shortened):
+
+```text
+13:51:39  database container stopped; POST /reservations sent
+13:51:40.016 WARN  HikariPool-1 - Failed to validate connection ... (This connection has been closed.)   [x10]
+13:52:10.014 WARN  HHH000247: ErrorCode: 0, SQLState: 08001
+13:52:10.014 WARN  HikariPool-1 - Connection is not available, request timed out after 30002ms
+13:52:10.019 ERROR GlobalExceptionHandler : Request failed: POST /reservations -> HTTP 500 error page (org.springframework.transaction.CannotCreateTransactionException)
+    at ...VehicleService.findAll(<generated>)
+    at ...ReservationViewController.populateReservationModel(ReservationViewController.java:47)
+Caused by: java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30002ms
+Caused by: java.net.UnknownHostException: c10_postgres
+```
+
+Restart:
+
+```text
+13:52:14.493 INFO GracefulShutdown : Commencing graceful shutdown. Waiting for active requests to complete
+13:52:14.505 INFO HikariDataSource : HikariPool-1 - Shutdown completed.
+13:52:17.077 INFO AutoRepoApplication : Starting AutoRepoApplication v0.0.1-SNAPSHOT using Java 21.0.13.1
+13:52:24.586 INFO AutoRepoApplication : Started AutoRepoApplication in 8.274 seconds
+13:52:24.716 INFO DataInitializer : DataInitializer: users already present, skipping seeding.
+```
+
+**Changes made because of the trials ([`531357e`](https://github.com/Zephy-X/AutaRepo/commit/531357e98a1a76cb992fc95c720b4c74382305a4)):**
+
+- `GlobalExceptionHandler`: unhandled exceptions are logged at `ERROR` with method, path and exception (no form data, headers or session), and the error page is returned with HTTP 500 instead of 200. Covered by `GlobalExceptionHandlerTest`.
+- `NotificationServiceStub`: logs user and vehicle IDs instead of the full name and VIN.
+- `ReservationExpirationScheduler`: removed the line printed to stdout every minute (no level, no time zone, no information).
+
+**Conclusion.**
+
+- **Worth logging:** technical failures (time, operation, failure type, root cause, outcome) and the lifecycle of the application and its connection pool. Successful operations and business rejections are not worth a dedicated log line: the response and the stored state already answer whether they worked.
+- **What the logs established:** when the outage began and the request failed, that it was a connection failure to the database host, in which code path (loading the form's vehicle list, before the create logic), that the user got a 500 page, and that the app shut down and started cleanly and skipped seeding.
+- **What needed another method:** whether the failed write left a row, whether bookings survived the restart, and whether the conflict left the state unchanged were all checked with `psql`. Recovery was shown by a successful request and the resulting row, since the reconnect is not logged.
+- **Not changed, noted:** the user waits 30 s (Hikari's default connection timeout) before the error page; a database outage produces ten `WARN` lines per pool refresh.
+- **BLOCKED:** none. All trials ran on disposable data; the development database `autorepodb` was not touched.
+

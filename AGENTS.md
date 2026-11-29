@@ -71,6 +71,11 @@ Base package: `cz.vsb.autarepo.autorepo`
     - In templates, show timestamps with `userTime.format(...)`, not `#temporals`.
     - Never take the current time from the client.
 
+6. **Logging (C10):**
+    - Log technical failures with operation, failure type and outcome; `GlobalExceptionHandler` does this for unhandled exceptions.
+    - Do not add log lines for successful operations or ordinary business rejections; the response and the stored state show those.
+    - Never log passwords, tokens or personal data (names, e-mails, license numbers). Use IDs.
+
 ---
 
 ## 5. Key Business Rules (summary)

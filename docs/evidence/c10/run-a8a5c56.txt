@@ -1,0 +1,100 @@
+C10 first pass at commit a8a5c56 (before the logging change). Harness attempts that created rows 3-5 are omitted; their state checks matched T1.
+The seed user's name and the VIN were logged in clear text at this commit; they are redacted here.
+
+== T1
+T1 start 2026-11-29T13:46:16Z
+POST /reservations -> 302 http://localhost:18090/reservations (0.014676 s)
+flash success: Draft created (Reservation #6). Note: Vehicle is not locked yet!
+6 | DRAFT | 2026-12-16 09:00:00 | 2026-12-16 11:00:00
+POST /reservations/6/confirm -> 302 http://localhost:18090/reservations (0.017376 s)
+flash success: Reservation confirmed. Note: a confirmed reservation can no longer be cancelled less than 2 hours before its start.
+6 | CONFIRMED | 2026-12-16 09:00:00 | 2026-12-16 11:00:00 | 2026-11-29 13:46:16.822677
+--- logs
+2026-11-29T13:46:16.824Z  INFO 1 --- [AutoRepo] [io-8080-exec-10] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 6 confirmed for user <full name, redacted> on vehicle <VIN, redacted>
+
+== T2
+T2 start 2026-11-29T13:46:26Z
+POST /reservations -> 302 http://localhost:18090/reservations (0.015986 s)
+flash success: Draft created (Reservation #7). Note: Vehicle is not locked yet!
+7 | DRAFT | 2026-12-16 10:00:00 | 2026-12-16 12:00:00
+POST /reservations/7/confirm -> 302 http://localhost:18090/reservations (0.014327 s)
+flash error: Vehicle conflict: another reservation was confirmed or is awaiting approval for this time slot.
+6 | CONFIRMED | 2026-12-16 09:00:00 | 2026-12-16 11:00:00
+7 | DRAFT | 2026-12-16 10:00:00 | 2026-12-16 12:00:00
+blocking rows overlapping 16.12. 10:00-12:00 UTC on vehicle 3: 1
+--- logs
+2026-11-29T13:46:16.824Z  INFO 1 --- [AutoRepo] [io-8080-exec-10] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 6 confirmed for user <full name, redacted> on vehicle <VIN, redacted>
+(end of logs)
+
+== T3 failure
+T3 rows before: 7
+db stop at 2026-11-29T13:46:40Z
+attempt at 2026-11-29T13:46:40Z
+POST /reservations -> 200 (30.023112 s)
+<title>Server Error - AutoRepo</title>
+<p class="text-center text-lg mb-4">Server Error
+app container: running
+-- logs
+2026-11-29T13:46:40.816Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@131d977f (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.825Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@116fc120 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.826Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@2f92549f (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.827Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@75ef1c9f (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.827Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@6bb92834 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.828Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@43082a2 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.828Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@393b0817 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.829Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@34bdf04b (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.829Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@16e78660 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:46:40.829Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@16c2238c (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-29T13:47:10.819Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 0, SQLState: 08001
+2026-11-29T13:47:10.819Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : HikariPool-1 - Connection is not available, request timed out after 30001ms (total=0, active=0, idle=0, waiting=0)
+2026-11-29T13:47:10.820Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 0, SQLState: 08001
+2026-11-29T13:47:10.820Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : HikariPool-1 - Connection is not available, request timed out after 30001ms (total=0, active=0, idle=0, waiting=0)
+
+== T3 recovery
+db start at 2026-11-29T13:47:27Z
+db ready at 2026-11-29T13:47:28Z
+rows after: 7; rows for 18.12.: 0
+GET /reservations -> 200 (5.805093 s)
+POST /reservations -> 302 http://localhost:18090/reservations (0.017893 s)
+flash success: Draft created (Reservation #8). Note: Vehicle is not locked yet!
+POST /reservations/8/confirm -> 302 http://localhost:18090/reservations (0.016297 s)
+flash success: Reservation confirmed. Note: a confirmed reservation can no longer be cancelled less than 2 hours before its start.
+8 | CONFIRMED | 2026-12-18 09:00:00
+--- logs since restart
+2026-11-29T13:47:10.819Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 0, SQLState: 08001
+2026-11-29T13:47:10.819Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : HikariPool-1 - Connection is not available, request timed out after 30001ms (total=0, active=0, idle=0, waiting=0)
+2026-11-29T13:47:10.820Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 0, SQLState: 08001
+2026-11-29T13:47:10.820Z  WARN 1 --- [AutoRepo] [nio-8080-exec-2] org.hibernate.orm.jdbc.error             : HikariPool-1 - Connection is not available, request timed out after 30001ms (total=0, active=0, idle=0, waiting=0)
+2026-11-29T13:47:35.031Z  INFO 1 --- [AutoRepo] [io-8080-exec-10] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 8 confirmed for user <full name, redacted> on vehicle <VIN, redacted>
+
+== T4
+before: 1=CONFIRMED, 2=DRAFT, 3=CONFIRMED, 4=CONFIRMED, 5=CONFIRMED, 6=CONFIRMED, 7=DRAFT, 8=CONFIRMED
+app stop at 2026-11-29T13:47:57Z
+stopped, exit code 143
+while stopped: GET -> 000
+app start at 2026-11-29T13:47:57Z
+responding at 2026-11-29T13:48:07Z
+after: 1=CONFIRMED, 2=DRAFT, 3=CONFIRMED, 4=CONFIRMED, 5=CONFIRMED, 6=CONFIRMED, 7=DRAFT, 8=CONFIRMED
+detail #6 shows: ['Confirmed'] ['16.12.2026 10:00', '16.12.2026 12:00']
+POST /reservations/7/cancel -> 302 http://localhost:18090/reservations (0.086551 s)
+flash success: Reservation cancelled.
+7 | CANCELLED
+--- stop/start logs
+2026-11-29T13:47:57.372Z  INFO 1 --- [AutoRepo] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-29T13:47:57.373Z  INFO 1 --- [AutoRepo] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+
+
+2026-11-29T13:47:59.837Z  INFO 1 --- [AutoRepo] [           main] c.v.a.autorepo.AutoRepoApplication       : Starting AutoRepoApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/c10/app.jar started by root in /app)
+2026-11-29T13:47:59.845Z  INFO 1 --- [AutoRepo] [           main] c.v.a.autorepo.AutoRepoApplication       : The following 1 profile is active: "local"
+2026-11-29T13:48:00.840Z  INFO 1 --- [AutoRepo] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-29T13:48:00.903Z  INFO 1 --- [AutoRepo] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 47 ms. Found 3 JPA repository interfaces.
+2026-11-29T13:48:03.180Z  INFO 1 --- [AutoRepo] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-29T13:48:06.798Z  INFO 1 --- [AutoRepo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-11-29T13:48:06.810Z  INFO 1 --- [AutoRepo] [           main] c.v.a.autorepo.AutoRepoApplication       : Started AutoRepoApplication in 7.699 seconds (process running for 8.488)
+2026-11-29T13:48:06.933Z  INFO 1 --- [AutoRepo] [           main] c.v.a.a.feature.data.DataInitializer     : DataInitializer: users already present, skipping seeding.
+2026-11-29T13:48:07.004Z  INFO 1 --- [AutoRepo] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-29T13:48:07.004Z  INFO 1 --- [AutoRepo] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-29T13:48:07.006Z  INFO 1 --- [AutoRepo] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-11-29T13:48:08.042Z  INFO 1 --- [AutoRepo] [nio-8080-exec-5] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 7 cancelled for user <full name, redacted> on vehicle <VIN, redacted>
