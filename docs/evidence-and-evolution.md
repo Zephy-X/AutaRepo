@@ -6,7 +6,7 @@
 - `CURRENT_REPORTING_COMMIT`: `cd1f93c341afadab1c5176b5303bf100fb8eea7b`
 - `C08_BASELINE_COMMIT`: `c8db481f5913753e2e86abb5791ebbb875e78963` (see [C08 section](#c08--before-baseline-and-test-evidence))
 - `C09_RELEASE_CANDIDATE`: `485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57`, tag `c09-rc1` (see [C09 section](#c09--implementation-integration-ci-and-release-evidence))
-- `C11_VALIDATION_PLAN`: product build `4b5ddca` (product code identical to `531357e`), plan = the commit that adds the C11 section, tag `c11-plan` (see [C11 section](#c11--validation-plan-a-d-prepared-not-run))
+- `C11_VALIDATION_PLAN`: product build `4b5ddca` (product code identical to `531357e`), plan = `37479f618cd53c234e5dfc192cb85b612727ad1b`, tag `c11-plan` (see [C11 section](#c11--validation-plan-a-d-prepared-not-run))
 
 This repository snapshot is the same commit evaluated during the C06 external assessment; the reporting state below is therefore aligned to the same baseline and the current working tree for the corrective changes.
 
@@ -448,7 +448,7 @@ Restart:
 
 | Item | Value |
 |---|---|
-| Product and version | AutoRepo vehicle reservation system, repository `Zephy-X/AutaRepo`. Built from commit `4b5ddca` on branch `feat/add-C09-C10-C11`; the product code (`src/`, `pom.xml`) is identical to `531357e`, the C10 build. Jar SHA-256 `14c178c1…a08976c3` (full hash in the [setup check](evidence/c11/setup-check-4b5ddca.txt)). The plan version is the commit that adds this section, tag `c11-plan`. If C12 runs a different build, record its commit and hash in the session header. |
+| Product and version | AutoRepo vehicle reservation system, repository `Zephy-X/AutaRepo`. Built from commit `4b5ddca` on branch `feat/add-C09-C10-C11`; the product code (`src/`, `pom.xml`) is identical to `531357e`, the C10 build. Jar SHA-256 `14c178c1…a08976c3` (full hash in the [setup check](evidence/c11/setup-check-4b5ddca.txt)). The plan version is commit `37479f6`, tag `c11-plan`. If C12 runs a different build, record its commit and hash in the session header. |
 | Runtime | Java 21, Spring Boot 4.1.1, PostgreSQL 16.15, Docker 27. Normal setup procedure: [README → Build, test and run from a clean checkout](../README.md#build-test-and-run-from-a-clean-checkout). |
 | Intended user and use | An **office assistant / employee who arranges company cars for colleagues**: books a car for a trip, cancels it when plans change, and requests a premium car that the fleet manager has to agree to. Secondary role: the **fleet manager**, who approves or rejects premium requests. |
 | Main user goal | **A colleague really has a car for the trip**, so it cannot be given to someone else, and the car is released again when the trip is off. Pressing "Create" is not the goal. |
@@ -584,7 +584,7 @@ On 2026-11-29 the jar was rebuilt at `4b5ddca` and `study-env.sh reset` started 
 - [x] Expected outcomes and interpretation are fixed before execution; every completion claim has a readback
 - [x] The application and seed data can be prepared and reset safely (setup check above)
 - [x] Limits of all four methods and of the proxy participants are stated
-- [ ] Plan stored under an identifiable version: commit this section and tag it `c11-plan`, then record the hash in the identifiers list at the top
+- [x] Plan stored under an identifiable version: commit `37479f6`, tag `c11-plan`
 - [x] **All actual results are empty (`NOT RUN`)**
 
 **Method(s) to be run in C12:** to be decided by the instructor.
