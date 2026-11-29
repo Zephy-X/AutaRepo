@@ -6,6 +6,7 @@
 - `CURRENT_REPORTING_COMMIT`: `cd1f93c341afadab1c5176b5303bf100fb8eea7b`
 - `C08_BASELINE_COMMIT`: `c8db481f5913753e2e86abb5791ebbb875e78963` (see [C08 section](#c08--before-baseline-and-test-evidence))
 - `C09_RELEASE_CANDIDATE`: `485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57`, tag `c09-rc1` (see [C09 section](#c09--implementation-integration-ci-and-release-evidence))
+- `C11_VALIDATION_PLAN`: product build `4b5ddca` (product code identical to `531357e`), plan = the commit that adds the C11 section, tag `c11-plan` (see [C11 section](#c11--validation-plan-a-d-prepared-not-run))
 
 This repository snapshot is the same commit evaluated during the C06 external assessment; the reporting state below is therefore aligned to the same baseline and the current working tree for the corrective changes.
 
@@ -434,4 +435,157 @@ Restart:
 - **What needed another method:** whether the failed write left a row, whether bookings survived the restart, and whether the conflict left the state unchanged were all checked with `psql`. Recovery was shown by a successful request and the resulting row, since the reconnect is not logged.
 - **Not changed, noted:** the user waits 30 s (Hikari's default connection timeout) before the error page; a database outage produces ten `WARN` lines per pool refresh.
 - **BLOCKED:** none. All trials ran on disposable data; the development database `autorepodb` was not touched.
+
+---
+
+## C11 — Validation plan A-D (prepared, NOT RUN)
+
+**Status: plan only.** Four validation approaches are prepared for the existing product. No participant has taken part, so every observation and result below is **NOT RUN**, and nothing is marked PASS. Which method or combination runs in C12 will be decided by the instructor.
+
+**This section is private to the team.** Participants only get [`evidence/c11/participant-cards.md`](evidence/c11/participant-cards.md): a product sheet plus one card per method. They never see this section, the script, the SQL, the state names or the expected results.
+
+### 0. Shared context (applies to A-D)
+
+| Item | Value |
+|---|---|
+| Product and version | AutoRepo vehicle reservation system, repository `Zephy-X/AutaRepo`. Built from commit `4b5ddca` on branch `feat/add-C09-C10-C11`; the product code (`src/`, `pom.xml`) is identical to `531357e`, the C10 build. Jar SHA-256 `14c178c1…a08976c3` (full hash in the [setup check](evidence/c11/setup-check-4b5ddca.txt)). The plan version is the commit that adds this section, tag `c11-plan`. If C12 runs a different build, record its commit and hash in the session header. |
+| Runtime | Java 21, Spring Boot 4.1.1, PostgreSQL 16.15, Docker 27. Normal setup procedure: [README → Build, test and run from a clean checkout](../README.md#build-test-and-run-from-a-clean-checkout). |
+| Intended user and use | An **office assistant / employee who arranges company cars for colleagues**: books a car for a trip, cancels it when plans change, and requests a premium car that the fleet manager has to agree to. Secondary role: the **fleet manager**, who approves or rejects premium requests. |
+| Main user goal | **A colleague really has a car for the trip**, so it cannot be given to someone else, and the car is released again when the trip is off. Pressing "Create" is not the goal. |
+| Actual product contract (team only) | "Add to Basket / Create Draft" stores a `DRAFT`, which **does not block** the car. "Complete Booking" turns a standard car's draft into `CONFIRMED` (this blocks). For a car marked approval-required (Superb), the button reads "Request Approval" and the result is `PENDING_APPROVAL` (this blocks), which "Approve" turns into `CONFIRMED`, "Reject" into `REJECTED`, and the review deadline (at most 24 h, never after the start) into `EXPIRED`. "Cancel" gives `CANCELLED` before the start; a `CONFIRMED` booking only until 2 h before the start. There is no edit, so rescheduling means cancelling and booking again. Rules: [`business-rules.md`](business-rules.md); operations: [`specification/operations/`](specification/operations/). |
+| Supported interface | Server-rendered web UI only: "Fleet" (`/vehicles`) and "Reservations" (`/reservations`), plus the detail page `/reservations/{id}`, which has no link from the list. No public API. No login and no roles: whoever uses the page picks the user from a list, and the "Fleet Manager Approvals" table is visible to everyone. |
+| Normal documentation | **There is no end-user help.** Participants get the one-paragraph product sheet and the on-screen texts. We do not write a manual for the study, because that would test our manual instead of the product. |
+| Environment | [`evidence/c11/study-env.sh`](evidence/c11/study-env.sh) (Git Bash): its own Docker network, its own PostgreSQL 16 container `c11_postgres` (database `autorepo_c11`, random password, never printed) and the jar in `c11_app` on **port 18091**, profile `local`. It is separate from the development database `autorepodb`. Participant start URL: `http://localhost:18091/vehicles`. Browser: a fresh profile with time zone **Europe/Prague** (the page shows "Times are entered and shown in Europe/Prague"). |
+| Seed data (after every reset) | Users: 1 John Doe, 2 Jane Smith, 3 Alex Novak. Vehicles: 1 Skoda Octavia `OV-123AB`, 2 Toyota Corolla `TK-987CD`, 3 VW Golf `VG-456EF` (all standard), 4 Skoda Superb `SB-001GH` (approval required), all active. Reservations: **#1** Octavia, John, `CONFIRMED`, D+3 10:00 → D+5 18:00 Prague. **#2** Corolla, Jane, `DRAFT`, D+10 09:00 → D+12 19:00. `D` = the day the stack was reset, because the seed is relative to start-up time. |
+| Dates on the cards | Reset on the session day, then write the calendar dates for D+3, D+7, D+8, D+9 and D+10 on the cards. All task intervals are at least 3 days ahead, well within the 2 h lead time and 14 day limit, so these rules cannot interfere unless the participant enters different dates. |
+| Reset | `bash docs/evidence/c11/study-env.sh reset` (≈ 15 s) **before each participant and before each method**, so that no method inherits another's data. Never reset during a task. Save `readback` output before and after every task. |
+| Independent outcome check | Run by the **operator**, out of the participant's sight, after the participant says "done" and before the next task: `study-env.sh readback` (every row: vehicle, user id, state, Prague and UTC times, review deadline), `study-env.sh blocking PLATE FROM TO` (rows that really hold the car), `study-env.sh availability VEHICLE DATE FROM TO` (the product's own OP-02 answer). The authoritative state is the database row. **Neither the green flash message (it disappears after 3 s) nor the participant's statement counts as completion.** |
+| Participants | Students from other teams act as proxies for office assistants or fleet managers. They know web apps but not our domain or our company. They are **not representative customers**: no real deadline, no real colleague, no work routine, and they know they are in a study. One participant per method gives evidence about one setting only. |
+| Team roles | **Facilitator**: reads the card, answers questions, applies the assistance policy. **Observer**: fills in the form and does nothing else. **Operator**: runs the reset and the readbacks out of sight. With two people, the observer is also the operator. |
+| Assistance policy | L0 no help. L1 neutral prompt ("What would you do now?", "Please continue"). L2 re-reading or clarifying the card (dates, who the colleague is), without product hints. **L3 directing**: naming or pointing to a button, section, state or step. Any L3 makes that task "assisted", never an independent success. A question about the product ("Is it booked now?") is answered with "What do you think?" and recorded verbatim. Stop a task at **10 minutes** or when the participant gives up; then record it as not completed. |
+| Recording and consent | Verbal consent before starting. Participant code P1, P2, … only: no names, e-mails or photos in the notes. Screen recording only with explicit consent, deleted after C12 evaluation. Each record includes: date, participant code, method, commit and jar hash, browser time zone, start and end time. |
+| Known product traits to watch (hypotheses, **not results**) | These come from reading our own code. They are reasons to watch closely, not findings: drafts are labelled "Note: Vehicle is not locked yet!" only in a message that auto-dismisses; the Drafts table has no user column (Jane's seeded draft is visible to everyone); the logo link goes to a 404 page; Approve and Reject are available to anyone. Do not mention any of these to the participant. |
+
+**Interpretation rules for all methods (set before C12):** we report what one participant did in one session, not a rate for future users. We keep the participant's belief, the observed actions and the database state in separate columns and never merge them. A difficulty we observe is a finding about the product in this setting; its cause is a hypothesis unless the participant states it. Opinions are not turned into pass/fail.
+
+### A — Observed user tasks
+
+- **Validation question:** Can a first-time user, using only the product and the product sheet, (A1) get a colleague a car that is really held for the trip, (A2) release an existing booking, and in both cases correctly tell whether the job is finished?
+- **Participant materials:** product sheet + Card A ([participant-cards.md](evidence/c11/participant-cards.md#card-a--observed-tasks)).
+- **Procedure:** reset → `readback` (save as "before") → consent → hand over the sheet and Card A → A1. When the participant says "done", the facilitator asks once, neutrally: *"In your own words, what is the situation for Alex now?"*. The answer is recorded verbatim → operator runs `readback` + `blocking` → A2 the same way, with *"…for John now?"* → operator readback → short open question: *"Was anything unclear?"*. A1 and A2 are independent (different user, car and dates) and may be run in either order; record the order.
+- **Starting state:** A1: no booking exists for Alex; every car is free on D+7 08:00–18:00. A2: seed #1 (Octavia, John, `CONFIRMED`, D+3 10:00 → D+5 18:00) can be cancelled, because it starts more than 2 h ahead.
+- **Observation form (per task):** start and end time; actions in order (pages, buttons, forms, use of "Check Availability"); errors and messages shown; pauses over 15 s; assistance level + exact words; the participant's completion statement and the answer to the situation question (verbatim); side effects (other rows created or changed).
+
+**Predeclared interpretation, A1** (readback for user 3, D+7 08:00–18:00 Prague):
+
+| Readback result | Interpretation |
+|---|---|
+| A row for user 3 with the correct interval, **`CONFIRMED`**, on a standard car, reached with L0-L2 | **Success.** Note duplicates or extra drafts as side effects |
+| The same, but only after L3 assistance | Completed with assistance, not an independent success |
+| Only a **`DRAFT`** while the participant says "done" | **Not achieved: the belief does not match the state.** This is the key mismatch the task is designed to reveal |
+| Superb, **`PENDING_APPROVAL`**, and the participant says it is waiting for approval | Not achieved (the car is not yet secured), but the belief matches the state |
+| Superb reaches `CONFIRMED` because the participant pressed **Approve** themselves | Goal reached by an unintended path. Recorded as a role-separation finding, not as plain success |
+| Wrong user, date or hours, or no row | Not achieved; record which data was wrong |
+
+Time is supplementary information only.
+
+**Predeclared interpretation, A2:** **success** = row #1 is `CANCELLED`, no other row changed against "before", `blocking OV-123AB "<D+3> 10:00" "<D+5> 18:00"` returns 0 rows and `availability 1 <D+3> 10 18` returns `AVAILABLE`, reached with L0-L2. If another row (for example Jane's draft #2) was cancelled instead, or #1 is still `CONFIRMED`, the task is not achieved. The participant's belief is recorded separately in both cases.
+
+- **Oracle:** the readback commands above, compared with the saved "before" output. Not the flash message, not the participant's statement.
+- **What it cannot show:** a success rate for real assistants, the cause of a difficulty (only what was observed), long-term learning, or behaviour under time pressure.
+
+| Task | Actions / time | Assistance | Participant belief (verbatim) | Actual readback | Interpretation |
+|---|---|---|---|---|---|
+| A1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+| A2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+
+### B — Structured interview + use
+
+- **Validation question:** What does "the car is arranged" mean to someone who books cars for colleagues, and does AutoRepo's draft → complete / approval workflow match that meaning?
+- **Participant materials:** product sheet + Card B. The interview questions are read aloud and are not printed on the card.
+- **Five open questions** (asked in this order, before the participant sees the product; follow-ups only "Can you tell me more?" or "Can you give an example?"):
+  1. "When you or your team need a car, or book anything shared such as a room or equipment, how do you arrange it today, from the moment you know you need it?"
+  2. "At what point do you consider such a booking settled, so that you stop thinking about it?"
+  3. "What would you expect to happen if the thing you want to book needs someone else's agreement first?"
+  4. "When plans change, what do you need to do and to know before you consider the old booking dealt with?"
+  5. "What would make you stop trusting a booking tool, or go around it, for example by phoning someone?"
+- **Avoided on purpose:** questions that name our concepts or suggest an answer ("Was the draft confusing?", "Would you have pressed Complete Booking?"), and satisfaction ratings.
+- **Product probe:** Card B task (Jane, D+9 07:00–15:00). Confirm is not mentioned. When the participant says "done", ask: *"What can Jane now count on?"* (verbatim), then the operator runs `readback` + `blocking`. Afterwards: *"Is that what you expected, compared with how you described it earlier?"*
+- **Recording:** per question, a short verbatim quote and the expectation it suggests (one line, written by the observer). For the probe: actions, belief statement and readback, kept in separate columns. The comparison is filled in after the session: expectation (Q2, Q3, Q4) → what the product did (observed + readback) → match / mismatch / not exercised.
+- **Checking a completion claim:** the probe outcome uses the same readback categories as A1 (`CONFIRMED` / `DRAFT` only / `PENDING_APPROVAL` / self-approved / wrong data). An interview answer never counts as evidence that a function works.
+- **What it cannot show:** whether the product works (that is the readback), how common an expectation is, or what a real assistant with a real routine would say.
+
+| Item | Response / observation | Expectation suggested | Compared with product (observed + readback) |
+|---|---|---|---|
+| Q1-Q5 | NOT RUN | NOT RUN | after execution |
+| Probe | NOT RUN (belief) / NOT RUN (readback) | — | after execution |
+
+### C — Scenario-based acceptance review
+
+- **Validation question:** Do the outcomes of two everyday scenarios meet conditions that matter for real use, and does a proxy stakeholder judge them good enough for the job? For at least C1 we also need product evidence that the conditions are actually met.
+- **Participant materials:** product sheet + Card C. The proxy plays the users' representative (employee and fleet manager).
+- **Procedure:** reset → explain the scenario from the card → the **facilitator executes it on the running product on a shared screen**, step by step; the proxy may take over the mouse → after each scenario the operator runs the readback and the facilitator shows the outcome on the normal screens (list or detail page), not in SQL → review questions → next scenario. C1 is always executed. C2 is executed up to the approval (AC-C2-3).
+
+| Scenario / user meaning | Predeclared acceptance conditions (technical, checked by readback) | Proxy judgement and objections | How the real outcome is verified |
+|---|---|---|---|
+| **C1 — Secure a car, and nobody can take it.** Alex must be able to rely on the car; a second booking for the same time must not succeed. | **AC-C1-1:** after booking, exactly one row for user 3, Golf `VG-456EF`, D+7 08:00–18:00 Prague, `CONFIRMED`. **AC-C1-2:** a second booking by Jane for the Golf on D+7 13:00–17:00 can be saved as a draft, but completing it is refused with the conflict message; afterwards Jane's row is `DRAFT`, Alex's is unchanged `CONFIRMED`, and `blocking VG-456EF` for D+7 13:00–17:00 returns exactly 1 row. **AC-C1-3 (judgement, not technical):** the proxy says whether the screen makes it clear to the person booking that the booking is final. | Questions below; objections recorded verbatim | `readback`, `blocking VG-456EF "<D+7> 08:00" "<D+7> 18:00"`, `availability 3 <D+7> 13 17` (expected `UNAVAILABLE`) |
+| **C2 — A premium car needs the fleet manager's agreement.** Jane should know whether she has the Superb; the car must not be given away while the request is open. | **AC-C2-1:** the request gives a row for user 2, Superb, D+10 09:00–17:00, `PENDING_APPROVAL`, review deadline at most 24 h after the request and before the start. **AC-C2-2:** while pending, `availability 4 <D+10> 10 12` returns `UNAVAILABLE`. **AC-C2-3:** after "Approve", the row is `CONFIRMED`. **AC-C2-4:** if nobody decides, it becomes `EXPIRED` at the deadline. This cannot be observed in a 30 min session, so it is covered by existing automated evidence (TC-C08-04, OP-07) and is reported as such, not as a review result. | Same questions, plus: "Who should be able to do each step you saw?" | `readback` (state, deadline), `availability`, `blocking SB-001GH …` after the approval |
+
+- **Review questions** (after each scenario): "Would you consider this outcome a success for the person doing this job?", "What essential condition or information is missing?", "Which assumption in the scenario is unclear or unrealistic?", "Would you accept this for daily use? If not, what would have to change?"
+- **Private evidence record:** keep apart (1) the condition and its readback result, (2) the proxy's judgement and objections, (3) assumptions the proxy questioned, (4) what was actually executed vs. only discussed.
+- **What it cannot show:** formal customer acceptance (a student proxy cannot give it), any behaviour outside these two scenarios, or how a real fleet manager would weigh the objections. It also cannot show whether a user can complete the scenario alone, because the facilitator drives the product.
+
+| Scenario | Executed? | Conditions (readback) | Proxy judgement / objections | Unclear assumptions |
+|---|---|---|---|---|
+| C1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| C2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+
+### D — Short realistic pilot
+
+- **Validation question:** Can someone handle a connected change of plans in AutoRepo (book, reschedule, upgrade to a premium car) and keep an accurate picture of what the colleague can count on at each point?
+- **Participant materials:** product sheet + Card D. Slips 2 and 3 are handed over only when the participant says the previous stage is done. The facilitator plays Jane and answers only from the slips ("I just need a car that day").
+- **Starting conditions:** fresh reset. About 20 minutes in total, a 10 minute limit per stage. Normal documentation only. The seeded draft #2 (Jane, Corolla, D+10-D+12) is visible and is a possible confound: record it if the participant acts on it.
+
+| Stage (what changes in the story) | Observe | Verify (operator, after the stage) |
+|---|---|---|
+| 1. Car for Jane on D+8 09:00-15:00 | Do they find a free car and reach a final booking without coaching? What do they believe? | `readback`: user 2, D+8 09:00-15:00, `CONFIRMED`, standard car |
+| 2. Meeting moved to D+9; nothing needed on D+8 | How do they find out that there is no edit? Do they release the old booking, book the new one, or both? | D+8 row `CANCELLED` (`blocking` for that car on D+8 → 0 rows) **and** a `CONFIRMED` row for user 2 on D+9 09:00-15:00 |
+| 3. Superb wanted on D+9; "let me know what I can count on" | Do they request it? Do they keep the standard car as a fallback? Do they press Approve themselves? What do they tell "Jane"? | Superb row user 2 D+9: `PENDING_APPROVAL` (or `CONFIRMED` via self-approval, `REJECTED`); state of the standard car's row. **Their message to Jane is compared with these states**: for example, "Superb requested, not decided yet, the Golf is still yours" is consistent with `PENDING_APPROVAL` + `CONFIRMED`; "You have the Superb" while it is `PENDING_APPROVAL` is a mismatch |
+| Debrief | "Where during the morning did you have to guess?" and "What would you need before relying on this on a real working day?" | User comments are kept apart from the technical facts |
+
+- **Signals recorded throughout:** time per stage, pauses over 15 s, pages visited, use of "Check Availability", messages read aloud or missed, errors, assistance level, statements to "Jane" (verbatim).
+- **Predeclared interpretation:** each stage is "achieved" only if its verify column holds and the participant's statement to Jane matches the state. We report stage by stage and do not compute an overall score. Self-approval is reported as a role finding, not as success.
+- **Simulation limits:** one short session on localhost with an invented team and invented colleagues. No real time passes, so the participant never experiences expiry, the 2 h cancellation cut-off or the trip day. Notifications are a logging stub, so the participant receives nothing. There is one user at a time, no login and no other bookers competing. This cannot show long-term suitability, reliability, capacity or real workload.
+
+| Stage | Observations | Assistance | Statement to Jane | Readback | Interpretation |
+|---|---|---|---|---|---|
+| 1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+| 2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+| 3 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+| Debrief | NOT RUN | — | — | — | after execution |
+
+### What each method can and cannot tell us
+
+| Method | Answers | Does not answer |
+|---|---|---|
+| A | Whether this participant completed two goal-based tasks alone, where friction occurred, and whether their belief matched the stored state | Success rate for all users; cause of difficulties |
+| B | The participant's expectations and vocabulary, and where the product's workflow did or did not meet them in one probe | Whether functions work; how common an expectation is |
+| C | Whether specific acceptance conditions hold on the running product, plus a proxy's objections | Formal acceptance; independent usability |
+| D | How the workflow holds up across a connected change of plans in a short simulation | Long-term or production suitability |
+
+### Setup check (instrument check, not a study result)
+
+On 2026-11-29 the jar was rebuilt at `4b5ddca` and `study-env.sh reset` started the stack in about 14 s. `readback` showed exactly the seed above. `blocking` returned seed #1 for the Octavia, and the OP-02 call returned `UNAVAILABLE` for the Octavia and `AVAILABLE` for the Golf inside that interval. The stack was then removed. Transcript: [`evidence/c11/setup-check-4b5ddca.txt`](evidence/c11/setup-check-4b5ddca.txt). A fix was made while checking: the readiness probe failed under Git Bash because `curl -o /dev/null` cannot write to `/dev/null` when `MSYS_NO_PATHCONV=1` (exit 23); it now redirects in the shell. No participant task was performed.
+
+### Before C12
+
+- [x] Every method uses only functions the product has (UI create / complete / request approval / approve / cancel, availability check); no new feature, GUI or service
+- [x] Participant cards contain no steps, no state names, no oracle and no answer key ([participant-cards.md](evidence/c11/participant-cards.md))
+- [x] Expected outcomes and interpretation are fixed before execution; every completion claim has a readback
+- [x] The application and seed data can be prepared and reset safely (setup check above)
+- [x] Limits of all four methods and of the proxy participants are stated
+- [ ] Plan stored under an identifiable version: commit this section and tag it `c11-plan`, then record the hash in the identifiers list at the top
+- [x] **All actual results are empty (`NOT RUN`)**
+
+**Method(s) to be run in C12:** to be decided by the instructor.
 

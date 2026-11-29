@@ -1,0 +1,46 @@
+C11 setup check (instrument check only - NOT a validation result, no participant involved)
+date_utc: 2026-11-29 14:32:46
+repo HEAD: 4b5ddcae6a96864a3b0b05d885c2bea918971c91 (product code under src/ identical to 531357e: git diff --quiet 531357e HEAD -- src pom.xml -> rc=0)
+jar: target/autorepo-0.0.1-SNAPSHOT.jar sha256 14c178c1110cf2b7e97f72a718db560dfff54f22bf5e4d215ff294e6a08976c3 (built with ./mvnw -B package -DskipTests; suite last run in C10 at 531357e)
+java (build): java version "21.0.12.1" 2026-08-18 LTS; docker: Docker version 27.4.0, build bde2b89
+
+$ study-env.sh reset
+stack removed
+stack up: http://localhost:18091/reservations (jar sha256 14c178c1110cf2b7...)
+
+$ study-env.sh readback
+ id |          vehicle          | appr | usr |   state   |   start_prague   |    end_prague    |  start_utc  | deadline_prague |  created_utc   
+----+---------------------------+------+-----+-----------+------------------+------------------+-------------+-----------------+----------------
+  1 | Skoda Octavia (OV-123AB)  | f    |   1 | CONFIRMED | 2026-12-02 10:00 | 2026-12-04 18:00 | 12-02 09:00 |                 | 11-29 14:32:59
+  2 | Toyota Corolla (TK-987CD) | f    |   2 | DRAFT     | 2026-12-09 09:00 | 2026-12-11 19:00 | 12-09 08:00 |                 | 11-29 14:32:59
+(2 rows)
+
+$ users / vehicles (seed)
+ id | full_name  
+----+------------
+  1 | John Doe
+  2 | Jane Smith
+  3 | Alex Novak
+(3 rows)
+
+ id |   brand    |  model  | license_plate | is_active | requires_approval 
+----+------------+---------+---------------+-----------+-------------------
+  1 | Skoda      | Octavia | OV-123AB      | t         | f
+  2 | Toyota     | Corolla | TK-987CD      | t         | f
+  3 | Volkswagen | Golf    | VG-456EF      | t         | f
+  4 | Skoda      | Superb  | SB-001GH      | t         | t
+(4 rows)
+
+$ study-env.sh blocking OV-123AB '2026-12-02 00:00' '2026-12-05 00:00'   (expect seed #1)
+ id |   state   | usr |   start_prague   |    end_prague    
+----+-----------+-----+------------------+------------------
+  1 | CONFIRMED |   1 | 2026-12-02 10:00 | 2026-12-04 18:00
+(1 row)
+
+$ study-env.sh availability 1 2026-12-03 10 12   (Octavia inside seed #1, expect UNAVAILABLE)
+OP-02 answer: UNAVAILABLE
+$ study-env.sh availability 3 2026-12-03 10 12   (Golf, expect AVAILABLE)
+OP-02 answer: AVAILABLE
+
+$ study-env.sh down
+stack removed
