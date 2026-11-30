@@ -10,6 +10,7 @@
         <div>
             <h1 class="text-2xl font-bold">Reservation #<span th:text="${reservation.id}"></span></h1>
             <p class="text-sm text-base-content/70">Operational status and timeline.</p>
+            <p class="text-xs text-base-content/60" th:text="|Times shown in ${userTime.zone}|"></p>
         </div>
         <a th:href="@{/reservations}" class="btn btn-outline btn-sm">Back</a>
     </div>
@@ -24,9 +25,9 @@
                     <dt class="font-semibold">User</dt>
                     <dd th:text="${reservation.user.fullName}"></dd>
                     <dt class="font-semibold">Start</dt>
-                    <dd th:text="${#temporals.format(reservation.startTime, 'dd.MM.yyyy HH:mm')}"></dd>
+                    <dd th:text="${userTime.format(reservation.startTime)}"></dd>
                     <dt class="font-semibold">End</dt>
-                    <dd th:text="${#temporals.format(reservation.endTime, 'dd.MM.yyyy HH:mm')}"></dd>
+                    <dd th:text="${userTime.format(reservation.endTime)}"></dd>
                     <dt class="font-semibold">State</dt>
                     <dd th:replace="~{components/badge :: reservationStateBadge(${reservation.state})}"></dd>
                 </dl>
@@ -37,13 +38,16 @@
             <div class="card-body">
                 <h2 class="card-title">Booking controls</h2>
                 <div class="flex flex-wrap gap-2">
-                    <form th:if="${reservation.state.name() == 'DRAFT' or reservation.state.name() == 'PENDING_APPROVAL' or reservation.state.name() == 'CONFIRMED'}" th:action="@{/reservations/{id}/cancel(id=${reservation.id})}" method="post">
+                    <form th:if="${cancellableIds.contains(reservation.id)}" th:action="@{/reservations/{id}/cancel(id=${reservation.id})}" method="post">
                         <button type="submit" class="btn btn-error btn-sm">Cancel reservation</button>
                     </form>
                     <form th:if="${reservation.state.name() == 'DRAFT'}" th:action="@{/reservations/{id}/confirm(id=${reservation.id})}" method="post">
                         <button type="submit" class="btn btn-success btn-sm">Confirm</button>
                     </form>
                 </div>
+                <p th:if="${reservation.state.name() == 'DRAFT' or reservation.state.name() == 'CONFIRMED'}" class="text-sm text-base-content/70">
+                    A confirmed reservation can no longer be cancelled less than 2 hours before its start.
+                </p>
             </div>
         </div>
     </div>

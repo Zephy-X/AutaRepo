@@ -10,16 +10,23 @@ import cz.vsb.autarepo.autorepo.feature.user.User;
 import cz.vsb.autarepo.autorepo.feature.user.UserService;
 import cz.vsb.autarepo.autorepo.feature.vehicle.Vehicle;
 import cz.vsb.autarepo.autorepo.feature.vehicle.VehicleService;
+import cz.vsb.autarepo.autorepo.common.time.UserTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import org.springframework.data.domain.Sort;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -82,11 +89,19 @@ public class ReservationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found: " + id));
     }
 
+    /** Creates a draft from form times that are already UTC. */
     @Transactional
     public Reservation createReservation(ReservationForm form) {
+        return createReservation(form, ZoneOffset.UTC);
+    }
+
+    /** Creates a draft from form times entered in the viewer's zone; they are validated and stored as UTC. */
+    @Transactional
+    public Reservation createReservation(ReservationForm form, ZoneId zone) {
         LocalDateTime now = now();
-        LocalDateTime start = form.toStartDateTime();
-        LocalDateTime end = form.toEndDateTime();
+        UserTime userTime = new UserTime(zone);
+        LocalDateTime start = userTime.toUtc(form.toStartDateTime());
+        LocalDateTime end = userTime.toUtc(form.toEndDateTime());
         reservationRules.validateReservationWindow(start, end, now);
 
         Vehicle vehicle = vehicleService.findById(form.vehicleId());
@@ -108,7 +123,7 @@ public class ReservationService {
 
     @Transactional
     public Reservation confirmReservation(Long id) {
-        Reservation reservation = findById(id);
+        Reservation reservation = findByIdForUpdate(id);
         if (reservation.getState() != ReservationState.DRAFT) {
             throw new IllegalStateException("INVALID_STATE_TRANSITION");
         }
@@ -141,9 +156,10 @@ public class ReservationService {
         return saved;
     }
 
-    @Transactional
+    // DEF-C08-01: the lazy EXPIRED write must survive the rejection that reports it.
+    @Transactional(noRollbackFor = ApprovalWindowExpiredException.class)
     public Reservation approveReservation(Long id) {
-        Reservation reservation = findById(id);
+        Reservation reservation = findByIdForUpdate(id);
         LocalDateTime now = now();
         if (reservation.getState() != ReservationState.PENDING_APPROVAL) {
             throw new IllegalStateException("INVALID_STATE_TRANSITION");
@@ -153,7 +169,7 @@ public class ReservationService {
             reservation.expire(now);
             reservationRepository.save(reservation);
             reservationRepository.flush();
-            notificationService.notifyReservationExpired(reservation);
+            afterCommit(() -> notificationService.notifyReservationExpired(reservation));
             throw new ApprovalWindowExpiredException("APPROVAL_WINDOW_EXPIRED");
         }
 
@@ -170,9 +186,12 @@ public class ReservationService {
 
     @Transactional
     public Reservation rejectReservation(Long id) {
-        Reservation reservation = findById(id);
+        Reservation reservation = findByIdForUpdate(id);
         if (reservation.getState() != ReservationState.PENDING_APPROVAL) {
             throw new IllegalStateException("INVALID_STATE_TRANSITION");
+        }
+        if (!now().isBefore(reservation.getStartTime())) {
+            throw new IllegalStateException("REJECTION_WINDOW_CLOSED");
         }
         reservation.reject();
         Reservation saved = reservationRepository.save(reservation);
@@ -183,17 +202,19 @@ public class ReservationService {
 
     @Transactional
     public Reservation cancelReservation(Long id) {
-        Reservation reservation = findById(id);
+        Reservation reservation = findByIdForUpdate(id);
         LocalDateTime now = now();
 
         if (reservation.getState() == ReservationState.CANCELLED) {
             throw new IllegalStateException("ALREADY_CANCELLED");
         }
-        if (!reservationRules.canCancel(reservation.getState(), now, reservation.getStartTime())) {
-            if (!now.isBefore(reservation.getStartTime())) {
-                throw new CancellationWindowClosedException("CANCELLATION_WINDOW_CLOSED");
+        if (!ReservationRules.canCancel(reservation.getState(), now, reservation.getStartTime())) {
+            String code = ReservationRules.cancellationRejectionCode(reservation.getState(), now, reservation.getStartTime());
+            if ("INVALID_STATE_TRANSITION".equals(code)) {
+                throw new IllegalStateException(code);
             }
-            throw new IllegalStateException("INVALID_STATE_TRANSITION");
+            // CR-08 (C09-R2): the cut-off reuses the existing exception type with its own code.
+            throw new CancellationWindowClosedException(code);
         }
 
         reservation.cancel(now);
@@ -205,7 +226,7 @@ public class ReservationService {
 
     @Transactional
     public List<Reservation> expireStaleReservations() {
-        List<Reservation> pending = reservationRepository.findByState(ReservationState.PENDING_APPROVAL);
+        List<Reservation> pending = reservationRepository.findByStateForUpdate(ReservationState.PENDING_APPROVAL);
         LocalDateTime now = now();
 
         for (Reservation reservation : pending) {
@@ -230,6 +251,35 @@ public class ReservationService {
 
     public String checkAvailabilityStatus(Long vehicleId, LocalDateTime start, LocalDateTime end) {
         return isAvailable(vehicleId, start, end) ? "AVAILABLE" : "UNAVAILABLE";
+    }
+
+    /** IDs the Cancel control may be offered for: BR-03 evaluated with the server clock, not the JVM zone. */
+    public Set<Long> findCancellableIds() {
+        LocalDateTime now = now();
+        return reservationRepository.findAll().stream()
+                .filter(r -> ReservationRules.canCancel(r.getState(), now, r.getStartTime()))
+                .map(Reservation::getId)
+                .collect(Collectors.toSet());
+    }
+
+    /** Runs the action once the surrounding transaction has committed; immediately when there is none. */
+    private void afterCommit(Runnable action) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            action.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                action.run();
+            }
+        });
+    }
+
+    /** Loads a reservation for a state change. Lock order is always reservation, then vehicle. */
+    private Reservation findByIdForUpdate(Long id) {
+        return reservationRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found: " + id));
     }
 
     private void ensureNoBlockingConflict(Long vehicleId, LocalDateTime start, LocalDateTime end, Long ignoreReservationId) {

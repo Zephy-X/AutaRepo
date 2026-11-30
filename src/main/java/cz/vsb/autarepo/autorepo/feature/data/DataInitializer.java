@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -25,10 +26,13 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final VehicleRepository vehicleRepository;
     private final ReservationRepository reservationRepository;
+    private final Clock clock;
 
     public DataInitializer(UserRepository userRepository,
                            VehicleRepository vehicleRepository,
-                           ReservationRepository reservationRepository) {
+                           ReservationRepository reservationRepository,
+                           Clock clock) {
+        this.clock = clock;
         this.userRepository = userRepository;
         this.vehicleRepository = vehicleRepository;
         this.reservationRepository = reservationRepository;
@@ -109,7 +113,7 @@ public class DataInitializer implements CommandLineRunner {
         List<Vehicle> vehicles = vehicleRepository.saveAll(List.of(octavia, corolla, golf, superb));
 
         // Create realistic reservations linking users and vehicles
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
 
         Reservation upcoming = Reservation.builder()
                 .vehicle(vehicles.get(0))

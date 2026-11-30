@@ -1,0 +1,46 @@
+flowchart LR
+    Verify(["./mvnw clean verify<br/>(Surefire runs every test class)"])
+
+    subgraph Unit["Unit tests: no Spring context, no database"]
+        direction TB
+        U1["ReservationRulesTest"]
+        U2["UserTimeTest"]
+        U3["ReservationServiceTest<br/>(Mockito mocks)"]
+        U4["GlobalExceptionHandlerTest"]
+    end
+
+    subgraph H2Only["@SpringBootTest on in-memory H2 (profile test)"]
+        direction TB
+        I1["ReservationLifecycleIntegrationTest"]
+        I2["ReservationUserTimeZoneIntegrationTest<br/>(MockMvc, fixed clock)"]
+    end
+
+    subgraph Switch["@SpringBootTest, database chosen by C08_DB_*"]
+        direction TB
+        P1["ReservationC08BaselineIntegrationTest"]
+        P2["ReservationCr08CancellationCutoffIntegrationTest"]
+        P3["ReservationC09DefectIntegrationTest<br/>(two threads, row locks)"]
+    end
+
+    Spike["ReservationPersistenceSpikeTest<br/>@SpringBootTest, @Transactional (rolled back)"]
+
+    H2[("H2 in memory")]
+    CIDB[("PostgreSQL 16<br/>autorepo_ci<br/>(recreated each run)")]
+    DevDB[("PostgreSQL 16<br/>autorepodb")]
+
+    Verify --> Unit
+    Verify --> H2Only
+    Verify --> Switch
+    Verify --> Spike
+
+    H2Only --> H2
+    Switch -- "variables unset<br/>(plain ./mvnw)" --> H2
+    Switch -- "set by scripts/ci.sh" --> CIDB
+    Spike -- "needs the compose<br/>database running" --> DevDB
+
+    classDef cmd fill:#f1f5f9,stroke:#475569,stroke-width:2px,color:#1e293b
+    classDef test fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef db fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class Verify cmd
+    class U1,U2,U3,U4,I1,I2,P1,P2,P3,Spike test
+    class H2,CIDB,DevDB db

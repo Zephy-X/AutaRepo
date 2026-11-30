@@ -1,5 +1,6 @@
 package cz.vsb.autarepo.autorepo.feature.reservation;
 
+import cz.vsb.autarepo.autorepo.common.exception.CancellationWindowClosedException;
 import cz.vsb.autarepo.autorepo.common.exception.ConflictOverlapException;
 import cz.vsb.autarepo.autorepo.feature.reservation.dto.ReservationForm;
 import cz.vsb.autarepo.autorepo.feature.user.User;
@@ -105,7 +106,7 @@ class ReservationServiceTest {
     void overlappingConfirmedIntervalRaisesConflict() {
         LocalDateTime start = NOW.plusDays(1);
         Reservation draft = reservation(start, start.plusHours(2), ReservationState.DRAFT);
-        when(reservationRepository.findById(3L)).thenReturn(Optional.of(draft));
+        when(reservationRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(draft));
         when(reservationRepository.hasStateConflict(1L, start, start.plusHours(2), 3L)).thenReturn(true);
 
         assertThatThrownBy(() -> service.confirmReservation(3L))
@@ -118,7 +119,7 @@ class ReservationServiceTest {
         vehicle.setRequiresApproval(true);
         LocalDateTime start = NOW.plusDays(1);
         Reservation draft = reservation(start, start.plusHours(2), ReservationState.DRAFT);
-        when(reservationRepository.findById(3L)).thenReturn(Optional.of(draft));
+        when(reservationRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(draft));
         when(reservationRepository.hasStateConflict(1L, start, start.plusHours(2), 3L)).thenReturn(false);
 
         Reservation result = service.confirmReservation(3L);
@@ -133,7 +134,7 @@ class ReservationServiceTest {
         vehicle.setActive(false);
         LocalDateTime start = NOW.plusDays(1);
         Reservation draft = reservation(start, start.plusHours(2), ReservationState.DRAFT);
-        when(reservationRepository.findById(3L)).thenReturn(Optional.of(draft));
+        when(reservationRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(draft));
 
         assertThatThrownBy(() -> service.confirmReservation(3L))
                 .isInstanceOf(IllegalStateException.class)
@@ -146,7 +147,7 @@ class ReservationServiceTest {
     void rejectsConfirmationWhenStartHasAlreadyPassed() {
         LocalDateTime start = NOW.minusMinutes(30);
         Reservation draft = reservation(start, start.plusHours(2), ReservationState.DRAFT);
-        when(reservationRepository.findById(3L)).thenReturn(Optional.of(draft));
+        when(reservationRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(draft));
 
         assertThatThrownBy(() -> service.confirmReservation(3L))
                 .isInstanceOf(IllegalStateException.class)
@@ -160,7 +161,7 @@ class ReservationServiceTest {
         LocalDateTime start = NOW;
         Reservation pending = reservation(start, start.plusHours(2), ReservationState.PENDING_APPROVAL);
         pending.setReviewDeadline(start.plusDays(1));
-        when(reservationRepository.findById(3L)).thenReturn(Optional.of(pending));
+        when(reservationRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(pending));
 
         assertThatThrownBy(() -> service.approveReservation(3L))
                 .isInstanceOf(RuntimeException.class)
@@ -172,7 +173,7 @@ class ReservationServiceTest {
     @Test
     void cancelsBeforeStartAndNotifies() {
         Reservation confirmed = reservation(NOW.plusDays(1), NOW.plusDays(1).plusHours(2), ReservationState.CONFIRMED);
-        when(reservationRepository.findById(3L)).thenReturn(Optional.of(confirmed));
+        when(reservationRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(confirmed));
 
         Reservation result = service.cancelReservation(3L);
 
@@ -181,9 +182,32 @@ class ReservationServiceTest {
     }
 
     @Test
+    void rejectsCancellationOfConfirmedReservationInsideCutoff() {
+        Reservation confirmed = reservation(NOW.plusHours(2), NOW.plusHours(4), ReservationState.CONFIRMED);
+        when(reservationRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(confirmed));
+
+        assertThatThrownBy(() -> service.cancelReservation(3L))
+                .isInstanceOf(CancellationWindowClosedException.class)
+                .hasMessage("CANCELLATION_CUTOFF_REACHED");
+        assertThat(confirmed.getState()).isEqualTo(ReservationState.CONFIRMED);
+        verify(notificationService, never()).notifyReservationCancelled(any());
+    }
+
+    @Test
+    void entityCancelEnforcesTheSameCutoff() {
+        Reservation confirmed = reservation(NOW.plusHours(2), NOW.plusHours(4), ReservationState.CONFIRMED);
+
+        assertThatThrownBy(() -> confirmed.cancel(NOW))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("CANCELLATION_CUTOFF_REACHED");
+        assertThat(confirmed.isCancellable(NOW)).isFalse();
+        assertThat(confirmed.isCancellable(NOW.minusMinutes(1))).isTrue();
+    }
+
+    @Test
     void rejectsPendingReservationAndNotifies() {
         Reservation pending = reservation(NOW.plusDays(1), NOW.plusDays(1).plusHours(2), ReservationState.PENDING_APPROVAL);
-        when(reservationRepository.findById(3L)).thenReturn(Optional.of(pending));
+        when(reservationRepository.findByIdForUpdate(3L)).thenReturn(Optional.of(pending));
 
         Reservation result = service.rejectReservation(3L);
 

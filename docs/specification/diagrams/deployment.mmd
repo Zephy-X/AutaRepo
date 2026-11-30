@@ -1,0 +1,51 @@
+flowchart TB
+    Browser(["Browser<br/>sends tz cookie"])
+
+    subgraph Host["Developer machine (Docker Desktop)"]
+        direction TB
+
+        subgraph OptA["Option 1: local development"]
+            direction TB
+            Mvn["./mvnw spring-boot:run<br/>(profile local, seeds sample data)<br/>port 8080"]
+        end
+
+        subgraph Compose["docker compose (docker-compose.yml)"]
+            direction TB
+            App["autorepo_app<br/>image built from Dockerfile<br/>profile local, port 8080<br/>(Option 2: full Docker)"]
+            PG[("local_postgres<br/>postgres:16, port 5432<br/>databases: autorepodb (app),<br/>autorepo_ci (CI script)")]
+            PGA["local_pgadmin<br/>pgAdmin 4, port 5050"]
+            Vol[("volume pgdata")]
+        end
+
+        CDN["CDNs at runtime:<br/>Tailwind, DaisyUI, HTMX"]
+    end
+
+    subgraph Build["Dockerfile (multi-stage)"]
+        direction LR
+        B1["Stage build<br/>maven:3.9.6 + Temurin 21<br/>dependency:go-offline<br/>mvn clean package -DskipTests"] --> B2["Stage runtime<br/>eclipse-temurin:21-jre<br/>COPY app.jar<br/>java -jar app.jar"]
+    end
+
+    B2 -- "docker compose up -d --build" --> App
+
+    Browser -- "http://localhost:8080" --> Mvn
+    Browser -- "http://localhost:8080" --> App
+    Browser -. "loads CSS and JS" .-> CDN
+    Browser -- "http://localhost:5050" --> PGA
+
+    Mvn -- "JDBC localhost:5432/autorepodb" --> PG
+    App -- "JDBC postgres:5432/autorepodb<br/>(compose network)" --> PG
+    PGA --> PG
+    PG --- Vol
+
+    Note["Only one of the two app options can use port 8080 at a time.<br/>Schema: Hibernate ddl-auto update, no migrations.<br/>No server or cloud deployment exists."]
+
+    classDef actor fill:#f1f5f9,stroke:#475569,stroke-width:2px,color:#1e293b
+    classDef app fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef data fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef build fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    classDef note fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:4 3,color:#475569
+    class Browser actor
+    class Mvn,App,PGA,CDN app
+    class PG,Vol data
+    class B1,B2 build
+    class Note note

@@ -18,50 +18,17 @@
 
 ## 2. Global Layout Template (`templates/layout/base.html`)
 
-All feature views inject into this layout via standard Thymeleaf replacement (`th:replace="~{layout/base :: layout(~{::main})}"`).
+Feature views inject into this layout with their `<title>` and one `<section>`:
+`th:replace="~{layout/base :: layout(~{::title}, ~{::section})}"`.
 
-```html
-<!DOCTYPE html>
-<html lang="en" data-theme="dim">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title th:text="${pageTitle} ?: 'AutoRepo Fleet Portal'">AutoRepo</title>
+The layout owns:
 
-    <!-- External Styles (Loaded once here) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://cdn.jsdelivr.net/npm/daisyui@latest/dist/full.min.css"
-      rel="stylesheet"
-      type="text/css"
-    />
-  </head>
-  <body class="min-h-screen bg-base-100 flex flex-col text-base-content antialiased">
-    <!-- Header / Navigation Slot -->
-    <header th:replace="~{components/navbar :: navbar}"></header>
+- **External assets:** Tailwind CDN script, DaisyUI CDN stylesheet and HTMX. Load them only here (the standalone `error/` pages are the exception).
+- **Time zone script:** stores the browser's zone in the `tz` cookie and reloads once when it is new or changed.
+- **Slots:** navbar, flash alerts (`components/alert :: alerts`), `<main th:insert="${content}">`, footer.
+- **Alert dismissal:** `.alert` elements fade out after 3 seconds, also after HTMX swaps. Do not use `.alert` for content that must stay visible.
 
-    <!-- Global Flash Banners -->
-    <aside class="container mx-auto max-w-7xl px-4 mt-4">
-      <div th:replace="~{components/alert :: alerts}"></div>
-    </aside>
-
-    <!-- Feature Content Slot -->
-    <main
-      class="container mx-auto max-w-7xl px-4 py-6 flex-1"
-      th:replace="${content}"
-    >
-      <!-- Content replaced by feature view -->
-    </main>
-
-    <!-- Global Footer -->
-    <footer
-      class="footer footer-center p-4 bg-base-200 text-base-content border-t border-base-300 text-xs"
-    >
-      <p>&copy; AutoRepo Fleet Management Portal</p>
-    </footer>
-  </body>
-</html>
-```
+The file itself is the reference; it is not duplicated here.
 
 ---
 
@@ -69,10 +36,9 @@ All feature views inject into this layout via standard Thymeleaf replacement (`t
 
 ### 3.1 Flash Alerts (`alert.html`)
 
-- **Standard wrapper:** `<div class="alert shadow-lg mb-4">`
-- **Success:** `alert-success` with checkmark icon
-- **Error:** `alert-error` with warning icon
-- **Informational:** `alert-info` with info bubble icon
+- **`alerts`:** shows the `successMessage` (`alert-success`) and `errorMessage` (`alert-error`) model attributes.
+- **`alert(message, type)`:** single alert; `error`, `warning`, otherwise success.
+- **Wrapper:** `<div class="alert ... shadow-lg">`, text only (no icons).
 
 ### 3.2 Navigation Bar (`navbar.html`)
 
@@ -83,7 +49,7 @@ All feature views inject into this layout via standard Thymeleaf replacement (`t
 
 ### 3.3 Form Control Wrappers (`forms.html`)
 
-Standard field template for text inputs and dropdowns:
+Fragments `input(label, field, placeholder, type)` and `select(label, field)`. The input pattern:
 
 ```html
 <!-- Input Fragment Pattern -->
@@ -102,6 +68,14 @@ Standard field template for text inputs and dropdowns:
   </label>
 </div>
 ```
+
+---
+
+### 3.4 Other Fragments
+
+- `status.html` — `reservationState(state)`: compact badge used in the reservation list.
+- `badge.html` — `reservationStateBadge(state)`: labelled badge used on the detail and approval pages.
+- `vehicle-card.html` — `vehicleCard(vehicle)`: not used by any page yet.
 
 ---
 
@@ -136,9 +110,20 @@ Every resource creation and update screen must use this card structure:
 
 ### 4.3 Semantic State Badges
 
-Render status indicators across tables and cards consistently using DaisyUI badges:
+Use the shared fragments (3.4) instead of writing badges by hand. Their current colours differ:
 
-- **Active / Confirmed / Available:** `<span class="badge badge-success badge-sm">...</span>`
-- **Draft / Pending / Maintenance:** `<span class="badge badge-warning badge-sm">...</span>`
-- **Cancelled / Inactive / Danger:** `<span class="badge badge-error badge-sm">...</span>`
-- **Read-only Metadata:** `<span class="badge badge-neutral badge-sm">...</span>`
+| State | `status.html` (list) | `badge.html` (detail, approvals) |
+| :--- | :--- | :--- |
+| `DRAFT` | `badge-warning` | `badge-ghost` |
+| `PENDING_APPROVAL` | `badge-info` | `badge-warning` |
+| `CONFIRMED` | `badge-success` | `badge-success` |
+| `REJECTED` | `badge-neutral` | `badge-error` |
+| `CANCELLED` | `badge-error` | `badge-neutral` |
+| `EXPIRED` | `badge-neutral` | `badge-outline badge-secondary` |
+
+Vehicle status uses `badge-success` (active) and `badge-neutral` (inactive).
+
+### 4.4 Dates and Times
+
+- Show timestamps with `${userTime.format(value)}` (`dd.MM.yyyy HH:mm`, viewer's time zone). Do not format stored values with `#temporals`.
+- Pages that show or take times name the zone (`userTime.zone`).

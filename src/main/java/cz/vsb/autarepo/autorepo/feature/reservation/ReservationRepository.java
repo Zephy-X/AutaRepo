@@ -10,12 +10,23 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     List<Reservation> findByState(ReservationState state, Sort sort);
     List<Reservation> findByState(ReservationState state);
+
+    /** Row lock held until the transaction ends; serialises state transitions of one reservation. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Reservation r WHERE r.id = :id")
+    Optional<Reservation> findByIdForUpdate(@Param("id") Long id);
+
+    /** Locks the matching rows; a row whose state changed while waiting for its lock is not returned. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Reservation r WHERE r.state = :state ORDER BY r.id")
+    List<Reservation> findByStateForUpdate(@Param("state") ReservationState state);
 
     @Query("""
         SELECT r FROM Reservation r

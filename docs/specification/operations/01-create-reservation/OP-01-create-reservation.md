@@ -11,14 +11,16 @@ User submits a draft booking request for Resource (Car) $R$ and interval $I = [\
 ---
 
 ### Observable Requirement
-- **REQ-01**: The system shall create a `DRAFT` Reservation for an existing Resource when the requested interval satisfies $\text{start} < \text{end}$ and starts in the future ($\text{start} > \text{currentTime}$).
+- **REQ-01**: The system shall create a `DRAFT` Reservation for an existing Resource when the requested interval satisfies $\text{start} < \text{end}$, starts at least 2 hours ahead ($\text{start} \ge \text{currentTime} + 2\text{h}$) and lasts at most 14 days.
 
 ---
 
 ### Preconditions
-- Target Resource (Car) exists.
+- Target Resource (Car) exists and is active.
+- The booking User exists.
 - Requested interval is valid ($\text{start} < \text{end}$ per BR-01).
-- Interval starts in the future ($\text{start} > \text{currentTime}$ per BR-Domain).
+- Interval starts at least 2 hours ahead ($\text{start} \ge \text{currentTime} + 2\text{h}$ per BR-Domain).
+- Interval lasts at most 14 days (BR-Domain).
 
 ---
 
@@ -44,17 +46,20 @@ User submits a draft booking request for Resource (Car) $R$ and interval $I = [\
 
 ### Main Success Scenario
 1. User provides `resource_id` (Car) and interval $[\text{start}, \text{end})$.
-2. System validates that the Resource exists.
-3. System validates interval syntax ($\text{start} < \text{end}$) and non-past constraint ($\text{start} > \text{currentTime}$).
-4. System creates Reservation with state set to `DRAFT`.
-5. System returns the Reservation identifier, car identifier, interval, and state `DRAFT`.
+2. System converts $\text{start}$ and $\text{end}$ from the user's time zone to UTC (fallback `Europe/Prague`, DEF-C09-01).
+3. System validates interval syntax ($\text{start} < \text{end}$) and minimum lead time ($\text{start} \ge \text{currentTime} + 2\text{h}$) in UTC, using the server clock, and the maximum duration ($\text{end} - \text{start} \le 14$ days).
+4. System verifies that the Resource and the User exist and that the Resource is active.
+5. System creates Reservation with state set to `DRAFT`, storing the UTC interval.
+6. System returns the Reservation identifier, car identifier, interval, and state `DRAFT`.
 
 ---
 
 ### Alternative / Failure Outcomes
-- **Unknown Resource**: Car does not exist $\rightarrow$ rejected with `RESOURCE_NOT_FOUND`; no Reservation created.
+- **Too Long ($\text{end} - \text{start} > 14$ days)**: rejected with `MAXIMUM_DURATION_EXCEEDED`; no Reservation created.
+- **Unknown Resource or User**: $\rightarrow$ rejected as not found (`ResourceNotFoundException`); no Reservation created.
+- **Resource Inactive**: $\rightarrow$ rejected with `RESOURCE_INACTIVE`; no Reservation created.
 - **Invalid Interval ($\text{start} \ge \text{end}$)**: Bounds inverted or equal $\rightarrow$ rejected with `INVALID_INTERVAL`; no Reservation created.
-- **Interval in Past ($\text{start} \le \text{currentTime}$)**: Booking starts in past or present $\rightarrow$ rejected with `INTERVAL_IN_PAST`; no Reservation created.
+- **Too Soon ($\text{start} < \text{currentTime} + 2\text{h}$)**: Booking starts in the past or less than 2 hours ahead $\rightarrow$ rejected with `INSUFFICIENT_LEAD_TIME`; no Reservation created.
 
 ---
 
@@ -62,7 +67,7 @@ User submits a draft booking request for Resource (Car) $R$ and interval $I = [\
 - **Positive**: Car `CAR-01` exists, interval $[\text{tomorrow 10:00}, \text{tomorrow 14:00})$ $\rightarrow$ Reservation created with state `DRAFT`.
 - **Negative (Zero duration)**: $[10:00, 10:00)$ $\rightarrow$ rejected with `INVALID_INTERVAL`.
 - **Negative (Inverted interval)**: $[14:00, 10:00)$ $\rightarrow$ rejected with `INVALID_INTERVAL`.
-- **Negative (Car does not exist)**: Query for car `CAR-999` $\rightarrow$ rejected with `RESOURCE_NOT_FOUND`.
+- **Negative (Car does not exist)**: Query for car `CAR-999` $\rightarrow$ rejected as not found.
 - **Edge (Coexisting Drafts)**: User A creates draft for `CAR-01` at $[10:00, 14:00)$; User B simultaneously creates draft for `CAR-01` at $[11:00, 15:00)$ $\rightarrow$ both succeed with state `DRAFT` (`DRAFT` does not lock inventory).
 
 ---

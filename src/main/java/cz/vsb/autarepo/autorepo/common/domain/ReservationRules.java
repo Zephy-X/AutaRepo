@@ -13,6 +13,8 @@ public class ReservationRules {
     public static final Duration MIN_LEAD_TIME = Duration.ofHours(2);
     public static final Duration MAX_DURATION = Duration.ofDays(14);
     public static final Duration REVIEW_SLA = Duration.ofHours(24);
+    /** CR-08 / BR-03 v0.4: a CONFIRMED reservation can be cancelled only while now < start - cut-off. */
+    public static final Duration CONFIRMED_CANCELLATION_CUTOFF = Duration.ofHours(2);
 
     private static final Set<ReservationState> BLOCKING_STATES = EnumSet.of(
             ReservationState.CONFIRMED,
@@ -76,7 +78,26 @@ public class ReservationRules {
                 && CANCELLABLE_STATES.contains(state)
                 && now != null
                 && startTime != null
-                && now.isBefore(startTime);
+                && now.isBefore(cancellationDeadline(state, startTime));
+    }
+
+    /**
+     * BR-03 v0.4: exclusive upper bound of the cancellation window. CONFIRMED (hard-lock) closes
+     * {@link #CONFIRMED_CANCELLATION_CUTOFF} before start; DRAFT and PENDING_APPROVAL close at start.
+     */
+    public static LocalDateTime cancellationDeadline(ReservationState state, LocalDateTime startTime) {
+        return state == ReservationState.CONFIRMED ? startTime.minus(CONFIRMED_CANCELLATION_CUTOFF) : startTime;
+    }
+
+    /** Error code for a cancellation that {@link #canCancel} refused (the state is not CANCELLED). */
+    public static String cancellationRejectionCode(ReservationState state, LocalDateTime now, LocalDateTime startTime) {
+        if (!now.isBefore(startTime)) {
+            return "CANCELLATION_WINDOW_CLOSED";
+        }
+        if (state == ReservationState.CONFIRMED) {
+            return "CANCELLATION_CUTOFF_REACHED";
+        }
+        return "INVALID_STATE_TRANSITION";
     }
 
     public boolean canCancelState(ReservationState state, LocalDateTime now, LocalDateTime startTime) {

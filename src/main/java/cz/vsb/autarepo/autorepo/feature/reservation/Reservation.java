@@ -125,10 +125,7 @@ public class Reservation {
             throw new IllegalStateException("ALREADY_CANCELLED");
         }
         if (!ReservationRules.canCancel(state, now, this.startTime)) {
-            if (!now.isBefore(this.startTime)) {
-                throw new IllegalStateException("CANCELLATION_WINDOW_CLOSED");
-            }
-            throw new IllegalStateException("INVALID_STATE_TRANSITION");
+            throw new IllegalStateException(ReservationRules.cancellationRejectionCode(state, now, this.startTime));
         }
         this.state = ReservationState.CANCELLED;
     }

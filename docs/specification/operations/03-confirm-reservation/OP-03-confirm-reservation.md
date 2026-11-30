@@ -43,7 +43,8 @@ User submits a confirmation request for an existing reservation by its `reservat
 6. System returns the updated Reservation record.
 
 ### Alternative / Failure Outcomes
-* **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected with `RESERVATION_NOT_FOUND`.
+* **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected as not found (`ResourceNotFoundException`).
+* **Start Passed**: $\text{currentTime} \ge \text{Reservation.startTime} \rightarrow$ rejected with `START_MUST_BE_FUTURE`; Reservation remains `DRAFT`.
 * **Invalid Source State**: Reservation is not in `DRAFT` $\rightarrow$ rejected with `INVALID_STATE_TRANSITION`.
 * **Resource Inactive**: Car is disabled or inactive $\rightarrow$ rejected with `RESOURCE_INACTIVE`; Reservation remains `DRAFT`.
 * **Interval Collision**: Another reservation for the same car is already `CONFIRMED` or `PENDING_APPROVAL` for an overlapping window $\rightarrow$ rejected with `CONFLICT_OVERLAP`; Reservation remains `DRAFT`.

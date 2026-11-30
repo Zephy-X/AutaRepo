@@ -1,7 +1,7 @@
 stateDiagram-v2
     direction LR
 
-    [*] --> DRAFT : OP-01 create\nvalid interval + resource exists
+    [*] --> DRAFT : OP-01 create\nstart >= now + 2h, max 14 days\ncar active
 
     state "Draft" as DRAFT
     state "Pending approval" as PENDING_APPROVAL
@@ -11,15 +11,15 @@ stateDiagram-v2
     state "Expired" as EXPIRED
 
     DRAFT --> CONFIRMED : OP-03 confirm\nstandard + active + future start + no overlap
-    DRAFT --> PENDING_APPROVAL : OP-03 request approval\nrequiresApproval + active + future start
+    DRAFT --> PENDING_APPROVAL : OP-03 request approval\nrequiresApproval + active + future start + no overlap
 
-    PENDING_APPROVAL --> CONFIRMED : OP-05 approve\nbefore reviewDeadline + no overlap
+    PENDING_APPROVAL --> CONFIRMED : OP-05 approve\nbefore reviewDeadline and start\nactive + no overlap
     PENDING_APPROVAL --> REJECTED : OP-06 reject
     PENDING_APPROVAL --> EXPIRED : OP-07 expire\nnow >= reviewDeadline OR now >= start
 
     DRAFT --> CANCELLED : OP-04 cancel\nbefore start
     PENDING_APPROVAL --> CANCELLED : OP-04 cancel\nbefore start
-    CONFIRMED --> CANCELLED : OP-04 cancel\nbefore start
+    CONFIRMED --> CANCELLED : OP-04 cancel\nnow < start - 2h
 
     CONFIRMED --> [*]
     REJECTED --> [*]

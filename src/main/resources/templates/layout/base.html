@@ -7,6 +7,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title th:replace="${title}">AutoRepo</title>
 
+  <!-- Tell the server the viewer's time zone; reload once when it was not known yet -->
+  <script>
+    (function () {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const cookie = 'tz=' + zone;
+      const isStored = () => document.cookie.split('; ').includes(cookie);
+      if (!zone || isStored()) return;
+      document.cookie = cookie + '; path=/; max-age=31536000; SameSite=Lax';
+      // No reload if cookies are blocked, which would otherwise loop.
+      if (isStored()) location.reload();
+    })();
+  </script>
+
   <!-- External Styles -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/dist/full.min.css" rel="stylesheet" type="text/css" />

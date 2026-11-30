@@ -1,5 +1,7 @@
 # OP-05 — Approve Reservation
 
+> **Implementation status:** roles are **intentionally out of scope for now**. `User` has no role, no actor is checked (`ACCESS_DENIED` is never returned) and `approver_id` is never set. The statements about the role and `approver_id` below describe the intended later design.
+
 ### Goal / User Value
 An authorized Approver (Fleet Manager) approves a pending luxury vehicle reservation, converting the existing exclusive soft-lock into a binding, confirmed allocation.
 
@@ -40,7 +42,8 @@ Authorized Approver submits an approval decision for an existing reservation by 
 6. System returns updated Reservation with state `CONFIRMED`.
 
 ### Alternative / Failure Outcomes
-* **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected with `RESERVATION_NOT_FOUND`.
+* **Unknown Reservation**: Reservation ID not found $\rightarrow$ rejected as not found (`ResourceNotFoundException`).
+* **Interval Collision**: another blocking reservation overlaps $\rightarrow$ rejected with `CONFLICT_OVERLAP`; Reservation remains `PENDING_APPROVAL`.
 * **Unauthorized Actor**: Requesting user lacks approver role $\rightarrow$ rejected with `ACCESS_DENIED`.
 * **Invalid Source State**: Reservation is in any state other than `PENDING_APPROVAL` $\rightarrow$ rejected with `INVALID_STATE_TRANSITION`.
 * **Window Expired**: $\text{currentTime} \ge \text{Reservation.startTime}$ or $\text{currentTime} \ge \text{reviewDeadline} \rightarrow$ rejected with `APPROVAL_WINDOW_EXPIRED` (triggers transition to `EXPIRED`).

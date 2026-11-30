@@ -1,0 +1,42 @@
+name: CI
+
+# Runs the same script a developer runs locally (scripts/ci.sh):
+# build, unit tests, integration tests against PostgreSQL 16, jar, HTTP smoke check.
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build, test and smoke (scripts/ci.sh)
+        run: bash scripts/ci.sh
+
+      - name: Run summary
+        if: always()
+        run: cat ci-logs/summary.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload logs, test reports and jar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autorepo-ci-${{ github.sha }}
+          path: |
+            ci-logs/
+            target/surefire-reports/
+            target/autorepo-*.jar
+          if-no-files-found: warn

@@ -1,0 +1,19 @@
+== C09 live HTTP check of CR-08 on the built jar (real system clock, PostgreSQL autorepo_ci) ==
+date_utc: 2026-11-16T21:48:12Z   commit: 485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57   jar sha256: 5beedf4614a121d0ce5d568ccfea6f4513c276c7d6407eb1d74987add8033d0d
+-- 1. seeded rows (id|state|start_time):
+1|CONFIRMED|2026-11-19 09:00:00
+2|DRAFT|2026-11-26 08:00:00
+-- 2. operator SQL: move CONFIRMED #1 to start in 1 hour (inside the 2 h cut-off)
+UPDATE 1
+db now utc: 2026-11-16 21:48:13.882017
+1|CONFIRMED|2026-11-16 22:48:13.64237
+-- 3. GET /reservations: disabled Cancel button title present? count=1
+-- 4. POST /reservations/1/cancel -> http 302
+   follow-up GET /reservations shows cut-off message? count=1
+-- 5. committed row after the rejected cancel:
+1|CONFIRMED|2026-11-16 22:48:13.64237
+-- 6. operator SQL: move #1 to start in 3 hours (outside the cut-off), then POST cancel
+UPDATE 1
+   POST /reservations/1/cancel -> http 302
+   committed row:
+1|CANCELLED

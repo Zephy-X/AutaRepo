@@ -5,6 +5,7 @@ import cz.vsb.autarepo.autorepo.common.exception.CancellationWindowClosedExcepti
 import cz.vsb.autarepo.autorepo.common.exception.ConflictOverlapException;
 import cz.vsb.autarepo.autorepo.common.exception.DomainErrorMessages;
 import cz.vsb.autarepo.autorepo.common.exception.ResourceNotFoundException;
+import cz.vsb.autarepo.autorepo.common.time.UserTime;
 import cz.vsb.autarepo.autorepo.feature.reservation.dto.ReservationForm;
 import cz.vsb.autarepo.autorepo.feature.user.UserService;
 import cz.vsb.autarepo.autorepo.feature.vehicle.VehicleService;
@@ -36,7 +37,9 @@ public class ReservationViewController {
     private final Clock clock;
 
     @ModelAttribute
-    public void populateSharedModel(Model model) {
+    public void populateSharedModel(@CookieValue(name = UserTime.COOKIE, required = false) String zoneName,
+                                    Model model) {
+        model.addAttribute("userTime", UserTime.fromCookie(zoneName));
         populateReservationModel(model);
     }
 
@@ -46,13 +49,13 @@ public class ReservationViewController {
         model.addAttribute("reservations", reservationService.findAll());
         model.addAttribute("draftReservations", reservationService.findDrafts());
         model.addAttribute("pendingApprovals", reservationService.findPendingApprovals());
-        model.addAttribute("canCancelNow", now());
+        model.addAttribute("cancellableIds", reservationService.findCancellableIds());
         model.addAttribute("pageTitle", "Reservations");
     }
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("reservationForm", defaultForm());
+    public String list(@CookieValue(name = UserTime.COOKIE, required = false) String zoneName, Model model) {
+        model.addAttribute("reservationForm", defaultForm(UserTime.fromCookie(zoneName)));
         model.addAttribute("availabilityStatus", null);
         return VIEW;
     }
@@ -73,6 +76,7 @@ public class ReservationViewController {
     public String createReservation(@Valid @ModelAttribute("reservationForm") ReservationForm form,
                                     BindingResult result,
                                     @RequestHeader(value = "HX-Request", required = false) boolean isHtmx,
+                                    @CookieValue(name = UserTime.COOKIE, required = false) String zoneName,
                                     Model model,
                                     RedirectAttributes redirect) {
         if (result.hasErrors()) {
@@ -80,10 +84,11 @@ public class ReservationViewController {
         }
 
         try {
-            Reservation reservation = reservationService.createReservation(form);
+            UserTime userTime = UserTime.fromCookie(zoneName);
+            Reservation reservation = reservationService.createReservation(form, userTime.zone());
             String message = "Draft created (Reservation #" + reservation.getId() + "). Note: Vehicle is not locked yet!";
             if (isHtmx) {
-                model.addAttribute("reservationForm", defaultForm());
+                model.addAttribute("reservationForm", defaultForm(userTime));
                 model.addAttribute("successMessage", message);
                 populateReservationModel(model);
                 return FRAGMENT_SECTION;
@@ -93,6 +98,9 @@ public class ReservationViewController {
         } catch (IllegalArgumentException e) {
             result.rejectValue("startDate", "reservation.startDate.invalid", DomainErrorMessages.resolve(e.getMessage()));
             return isHtmx ? FRAGMENT_SECTION : VIEW;
+        } catch (IllegalStateException e) {
+            result.rejectValue("vehicleId", "reservation.vehicle.invalid", DomainErrorMessages.resolve(e.getMessage()));
+            return isHtmx ? FRAGMENT_SECTION : VIEW;
         }
     }
 
@@ -100,13 +108,16 @@ public class ReservationViewController {
     public String checkAvailability(@Valid @ModelAttribute("reservationForm") ReservationForm form,
                                     BindingResult result,
                                     @RequestHeader(value = "HX-Request", required = false) boolean isHtmx,
+                                    @CookieValue(name = UserTime.COOKIE, required = false) String zoneName,
                                     Model model) {
         String status;
         if (result.hasErrors()) {
             status = AVAILABILITY_INVALID;
         } else {
             try {
-                status = reservationService.checkAvailabilityStatus(form.vehicleId(), form.toStartDateTime(), form.toEndDateTime());
+                UserTime userTime = UserTime.fromCookie(zoneName);
+                status = reservationService.checkAvailabilityStatus(form.vehicleId(),
+                        userTime.toUtc(form.toStartDateTime()), userTime.toUtc(form.toEndDateTime()));
             } catch (IllegalArgumentException | IllegalStateException e) {
                 status = DomainErrorMessages.resolve(e.getMessage());
             }
@@ -121,7 +132,7 @@ public class ReservationViewController {
         return handleAction(id, redirect, reservationService::confirmReservation, r ->
                 r.getState() == ReservationState.PENDING_APPROVAL
                         ? "Luxury vehicle requires approval. Request submitted to Fleet Manager."
-                        : "Reservation confirmed.");
+                        : "Reservation confirmed. Note: a confirmed reservation can no longer be cancelled less than 2 hours before its start.");
     }
 
     @PostMapping("/{id}/approve")
@@ -158,8 +169,8 @@ public class ReservationViewController {
         return "redirect:/reservations";
     }
 
-    private ReservationForm defaultForm() {
-        LocalDateTime start = now().plusHours(3).withMinute(0).withSecond(0).withNano(0);
+    private ReservationForm defaultForm(UserTime userTime) {
+        LocalDateTime start = userTime.toLocal(now()).plusHours(3).withMinute(0).withSecond(0).withNano(0);
         LocalDateTime end = start.plusDays(1);
         return new ReservationForm(null, null, start.toLocalDate(), start.getHour(), end.toLocalDate(), end.getHour());
     }
