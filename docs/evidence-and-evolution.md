@@ -373,18 +373,6 @@ Observation for the second machine: `docker-compose.yml` fixes the container nam
 
 **CONDITIONAL** (owner Radim Pukalík, 2026-11-16). Conditions: independent reproduction, green GitHub Actions run, recorded diff review. Full rationale in the README record.
 
-### C09 — Definition of Done
-
-- [x] One real reviewed C08 decision implemented (CR-08 ACCEPT Option A, plus DEF-C08-01)
-- [x] Accepted new and regression checks executed across a real boundary (service → PostgreSQL 16.15) with committed-state reads
-- [x] Automatable build/test (`scripts/ci.sh`) with a real execution log; code, config and schema identified
-- [ ] CI on push/PR: workflow added, **NOT RUN** (branch not pushed)
-- [ ] Independent clean checkout by another person: **NOT RUN** (author-machine clean clone PASS)
-- [ ] Peer review of the implementation diff: **NOT RUN**
-- [x] Release decision with artifact identity and known risks: **CONDITIONAL**
-
----
-
 ## C10 — What happened in the system, and how can we tell?
 
 **Tested commits:** [`a8a5c56`](https://github.com/Zephy-X/AutaRepo/commit/a8a5c56f73e56e2ac8700efaa7084764bf85a614) (first pass) and [`531357e`](https://github.com/Zephy-X/AutaRepo/commit/531357e98a1a76cb992fc95c720b4c74382305a4) (after adding one log event; all four trials repeated). Run on 2026-11-29 by Radim Pukalík.
