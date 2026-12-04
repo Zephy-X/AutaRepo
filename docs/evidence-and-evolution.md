@@ -11,6 +11,47 @@
 
 This repository snapshot is the same commit evaluated during the C06 external assessment; the reporting state below is therefore aligned to the same baseline and the current working tree for the corrective changes.
 
+## C01 — Engineering spike, change + review loop, walking skeleton (historical record)
+
+> Restored for the final submission. This section was the whole content of this file at commit `b626dd6` (PR #3, 2026-09-20) and was dropped when the file was rewritten in C07 (`1012afa`). The text below is unchanged except for the heading level; it describes the state at that time (Spring Boot 3 then, Spring Boot 4.1.1 now).
+
+**Spike variant A — Persistence.** Test: `src/test/java/cz/vsb/autarepo/autorepo/feature/reservation/ReservationPersistenceSpikeTest.java`. It still runs in every build (PASS in C09 and in the final run, see [C09 Step 2–3](#step-23--implementation-and-executed-tests)).
+
+#### Question / unknown
+
+Can our Spring Boot 3 + Java 21 application connect to PostgreSQL 16 running in Docker, generate the required schema via Hibernate, and successfully persist and reload a complete `Reservation` entity graph (`Reservation` -> `Vehicle` + `User`)?
+
+#### What we did
+
+1. Configured `docker-compose.yml` with PostgreSQL 16 and pgAdmin 4.
+2. Created entity models (`Vehicle`, `User`, `Reservation`) using Jakarta Persistence and Spring Data JPA repositories.
+3. Implemented an automated integration test `ReservationPersistenceSpikeTest.java` (Spike A) that builds a test reservation, saves it to PostgreSQL, explicitly flushes and clears the Hibernate session (`EntityManager.flush()` / `clear()`), and re-reads it using `findById`.
+
+#### Observed result
+
+The test executed successfully. The PostgreSQL container accepted connections on `localhost:5432`, Hibernate automatically applied DDL updates, and after evicting the persistence context, a real SQL `SELECT` retrieved the record with matching IDs, timestamps, and foreign key relations.
+
+#### Decision / what changes because of the result
+
+We confirm that Dockerized PostgreSQL with Spring Data JPA satisfies our persistence requirements. We will proceed with this baseline stack for the CP1 walking skeleton without introducing extra database migration tooling until needed.
+
+#### Change + review loop
+
+[Issue #2 "C01 engineering spike"](https://github.com/Zephy-X/AutaRepo/issues/2) → [PR #3 "added test spike"](https://github.com/Zephy-X/AutaRepo/pull/3) by Zuzka Plaskova (`zuzkalolxd`), reviewed before merge by Radim Pukalík ("looks ok to me", "maybe also update readme.md with the changes"; README was updated in the PR) and by the `Zephy-X` account ("Its ok"), merged 2026-09-20 as `b626dd6`.
+
+#### Walking skeleton and project frame
+
+- Walking skeleton (CP1), moved here from the README:
+
+  > Historical milestone. Today `POST /reservations` creates a `DRAFT`; confirmation is a separate step (see `docs/specification/operations/`).
+
+  - **POST `/reservations`**
+    - Validate input & constraints (advance window $\ge$ 2 hours, max duration $\le$ 14 days, no overlapping bookings for the vehicle).
+    - Persist reservation to PostgreSQL (`state = CONFIRMED`).
+    - Redirect to `/reservations` with a flash success message showing the reservation ID (HTTP 302/303).
+    - Automated check: `ReservationPersistenceSpikeTest` executes via `@SpringBootTest` asserting saved entities, relational mapping, and timestamp integrity.
+- Project frame: first version `1ab4147` (2026-09-16, `docs/intent-and-change.md`); the current frame is [`intent-and-change.md` → Project Frame (Baseline v0.3)](intent-and-change.md#project-frame-baseline-v03).
+
 ## C02/C03/C05 evidence index
 
 GitHub Issues establish the tracking history, but an issue being closed does not by itself prove that every mandatory output was produced. The table below separates repository artifacts, tracking records, implementation commits, and verification evidence. No repository tag for these deliverables was found; exact commit and pull-request links are therefore used instead.
@@ -298,7 +339,108 @@ On Windows PowerShell use `./mvnw.cmd` and `$env:C08_DB_URL="..."` instead of `e
 
 ## C09 — Implementation, integration, CI and release evidence
 
-The filled C09 record (test table, release identity, decision) is in the README: [C09 — Integration, CI and Release Record](../README.md#c09--integration-ci-and-release-record). This section keeps the step-by-step evidence behind it. Nothing here is marked PASS unless it was executed.
+The filled C09 record (test table, release identity, decision) is the first subsection below; the step-by-step evidence behind it follows. Nothing here is marked PASS unless it was executed.
+
+### C09 — Integration, CI and Release Record
+
+> Moved here from `README.md` for the final submission (it was the README section of the same name from C09 until `78c1bed`); content unchanged except for link paths. State as of 2026-11-16; later status: [SUBMISSION.md → C09 row](../SUBMISSION.md).
+
+Status words used here: **PASS / FAIL** = executed and observed, **NOT RUN** = not executed, **BLOCKED** = cannot be executed yet, with cause and next action. Evidence files: [`evidence/c09/`](evidence/c09/).
+
+**C08 Change Card and reviewed rationale:** [CR-08, cancellation cut-off for confirmed reservations](intent-and-change.md#c08--cr-08--controlled-change-card-cancellation-cut-off-for-confirmed-reservations). Decision **ACCEPT, Option A** (rule constant + guard in the existing owner), owner Radim Pukalík, 2026-11-15. Peer review by Adam Murcko: APPROVE with conditions C09-R1 (warn at confirmation), C09-R2 (reuse `CancellationWindowClosedException`), C09-R3 (check OP-02 after a rejected cancel). All three conditions are part of the delta. Second accepted item: defect [DEF-C08-01](intent-and-change.md#c08--def-c08-01--late-approval-expired-transition-is-rolled-back-defect-found-in-step-2) (late approval did not persist `EXPIRED`).
+
+**Before and after commit/tag:**
+
+| | Commit | Notes |
+|---|---|---|
+| Before (C08 baseline, production code) | `c8db481f5913753e2e86abb5791ebbb875e78963` | `src/main` is byte-identical at `2c48170` (`main`, adds only the C08 test class and docs; checked with `git diff --quiet c8db481 2c48170 -- src/main`) |
+| After (release candidate) | `485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57`, tag **`c09-rc1`**, branch `feat/add-C09` | The commit after it only adds this record and the evidence files. Tag and branch exist **locally only** until pushed |
+
+**Affected claims / new AC and unchanged regression basis:** new behaviour AC-01..AC-04 (BR-03 v0.4: `CONFIRMED` can be cancelled only while `now < start − 2h`; at exactly `start − 2h` it is rejected with `CANCELLATION_CUTOFF_REACHED`). Unchanged: AC-05 (`DRAFT` / `PENDING_APPROVAL` keep `now < start`), AC-06 (BR-02 via TC-C08-01/02), AC-07 (terminal states), and the whole pre-existing suite. All expected results were written in the C08 Change Card before this code existed.
+
+**Changed code / data / config / ADR and justified N/A:**
+
+| Area | Change |
+|---|---|
+| Rule | `ReservationRules`: `CONFIRMED_CANCELLATION_CUTOFF = 2h`, state-aware `canCancel`, `cancellationRejectionCode` |
+| Transition | `Reservation.cancel`, `ReservationService.cancelReservation` (same code from both), `findCancellableIds()` for the UI |
+| Defect fix | `ReservationService.approveReservation`: `@Transactional(noRollbackFor = ApprovalWindowExpiredException.class)`, "expired" notification after commit |
+| Error contract | `DomainErrorMessages`: `CANCELLATION_CUTOFF_REACHED` text. Exception type reused, so `handleAction` and `GlobalExceptionHandler` are unchanged (C09-R2) |
+| UI | `list.html`, `detail.html`: Cancel enabled from the service flag (server clock) instead of `#temporals.createNow()`; cut-off warning on drafts and in the confirmation message (C09-R1) |
+| Tests | New `ReservationCr08CancellationCutoffIntegrationTest` (8), `ReservationRulesTest` (+2), `ReservationServiceTest` (+2); TC-C08-03 flipped, TC-C08-04 enabled |
+| Spec | BR-03 v0.4 (`business-rules`, `intent-and-change`, EN + CZ), OP-04 / REQ-05 + flow, statechart guard, operations summary, C05 contract rows |
+| Build / CI | `scripts/ci.sh`, `.github/workflows/ci.yml`, this README |
+| Database schema, stored data | **N/A**: the rule is evaluated at call time from `start_time`; no column, constraint or migration changed |
+| Application configuration | **N/A**: the cut-off is a constant like `MIN_LEAD_TIME` (Option A); no new property |
+| ADR-01 / architecture | **N/A**: ownership unchanged (`ReservationRules` owns the rule, `ReservationService` the transition) |
+| Scheduler / OP-07, other operations | **N/A**: they do not call `canCancel`; covered by regression tests |
+
+**Peer review of the implementation:** reviewer Adam Murcko. **NOT RUN** — the C08 review covered the Change Card, not this diff. Assumptions to challenge in the diff review: (1) the 2 h boundary is rejected (AC-03); (2) a `REJECTED`/`EXPIRED` reservation whose start has passed still answers `CANCELLATION_WINDOW_CLOSED` rather than `INVALID_STATE_TRANSITION` (behaviour kept from the baseline); (3) after-commit ordering of the "expired" notification is implemented but not asserted by a test. Disposition: pending; to be recorded on the pull request.
+
+| Test ID | Independent accepted oracle | Exact command / data | Expected | Actual | PASS/FAIL/BLOCKED | Evidence |
+|---|---|---|---|---|---|---|
+| New: AC-01 | Change Card AC-01; committed row read by plain SQL | `bash scripts/ci.sh` → `ac01_…`; `CONFIRMED`, `S = now + 2h 1min` | `CANCELLED`; OP-02 `UNAVAILABLE` → `AVAILABLE` | as expected | **PASS** | [verify log](evidence/c09/clean-clone-485b50c-verify.log) |
+| New: AC-02 | AC-02 | `ac02_…`; `CONFIRMED`, `S = now + 1h` | `CANCELLATION_CUTOFF_REACHED`; row `CONFIRMED`; 1 blocking row for the interval | as expected | **PASS** | same |
+| New: AC-03 (boundary) | AC-03 | `ac03_…`; `CONFIRMED`, `S = now + 2h` exactly | rejected, row `CONFIRMED`, OP-02 `UNAVAILABLE` (C09-R3) | as expected | **PASS** | same |
+| New: AC-04 | AC-04 | `ac04_…`; `CONFIRMED`, `S = now` | `CANCELLATION_WINDOW_CLOSED`, row `CONFIRMED` | as expected | **PASS** | same |
+| Regression: AC-05 | AC-05 | `ac05_…`; `DRAFT` + `PENDING_APPROVAL` at `S − 1h` and at `S` | both `CANCELLED`; at `S` rejected, rows unchanged | as expected | **PASS** | same |
+| Regression: AC-07 | AC-07 | `ac07_…`; `CANCELLED`, `REJECTED`, `EXPIRED` rows | `ALREADY_CANCELLED` / `INVALID_STATE_TRANSITION` ×2, rows unchanged | as expected | **PASS** | same |
+| New: AC-02 over HTTP | AC-02 message text | `ac02_http…`; `POST /reservations/{id}/cancel` (MockMvc) | redirect, flash error contains the cut-off message, row `CONFIRMED`, Cancel disabled in list, absent in detail | as expected | **PASS** | same |
+| New: C09-R1 | Review condition R1 | `r1_…`; `POST /reservations/{id}/confirm` | success message mentions the 2-hour rule, row `CONFIRMED` | as expected | **PASS** | same |
+| C08 regression TC-01 | BR-01/BR-02, C08 expected result | `tcC0801_…`; `[10,11)` `CONFIRMED` + adjacent `[11,12)` `DRAFT` | confirm succeeds, 2 `CONFIRMED`, no overlap | as expected | **PASS** | same |
+| C08 regression TC-02 | BR-02 | `tcC0802_…`; overlapping `[10:30,11:30)` `DRAFT` | `CONFLICT_OVERLAP`, B2 stays `DRAFT`, 1 `CONFIRMED` | as expected | **PASS** | same |
+| C08 TC-03 (flipped) | AC-02 / AC-04 | `tcC0803_…`; `CONFIRMED` at `S − 1h` and at `S` | `CANCELLATION_CUTOFF_REACHED` (was `CANCELLED` at the baseline) / `CANCELLATION_WINDOW_CLOSED` | as expected | **PASS** | same |
+| C08 TC-04 (DEF-C08-01) | OP-05 "Window Expired" | `tcC0804_…`; `PENDING_APPROVAL`, deadline 1 h ago | `APPROVAL_WINDOW_EXPIRED` and committed `EXPIRED` (baseline: FAIL, stayed `PENDING_APPROVAL`) | `EXPIRED` committed, notification logged | **PASS** | same |
+| Full suite | pre-existing tests | `./mvnw -B clean verify` inside the script | 37 run, 0 failures, 0 errors, 0 skipped | 37 / 0 / 0 / 0 | **PASS** | [summary](evidence/c09/clean-clone-485b50c-summary.txt) |
+| Live HTTP on the built jar | AC-01 / AC-02 | jar + real clock + PostgreSQL; start moved by SQL to `now + 1h`, then `now + 3h` | 302 + message, row `CONFIRMED`; then 302, row `CANCELLED` | as expected | **PASS** | [live-http](evidence/c09/live-http-485b50c.txt) |
+| Manual browser check + screenshot | Impact Matrix UI row | open `/reservations` in a browser | disabled Cancel button visible | — | **NOT RUN** | covered only by the HTTP/HTML checks above |
+| Parallel cancel vs. approve/confirm (R-01) | — | — | — | — | **NOT RUN** | residual risk below |
+
+**Actual integration boundary and committed-state check:** `ReservationService` → Spring transaction → Hibernate → **PostgreSQL 16.15** (database `autorepo_ci`), no mocks, no test-level transaction. After every call the test reads the committed row with plain SQL through `JdbcTemplate` on a separate pooled connection (`select state from reservations where id = ?`), so the oracle does not share the JPA session. The HTTP cases add controller → service → database through MockMvc.
+
+**Dependency lock, runtime, DB schema, nonsecret config:**
+
+- Runtime: Java 21.0.12.1 (declared `java.version` 21), Maven 3.9.16 through the wrapper, Spring Boot 4.1.1 parent, PostgreSQL 16.15 from image `postgres:16` (`sha256:a3b7f434b2dc…` on the build machine).
+- Dependencies: Maven has no lock file. Versions are fixed by the Spring Boot 4.1.1 BOM; the resolved list at the release candidate is recorded in [`dependency-list-485b50c.txt`](evidence/c09/dependency-list-485b50c.txt) (for example Hibernate 7.4.5.Final, PostgreSQL JDBC 42.7.13, H2 2.4.240 test-only).
+- Schema: no migrations; generated by Hibernate from the entities. Dump of the schema the release candidate creates: [`schema-485b50c.sql`](evidence/c09/schema-485b50c.sql). Unchanged from the C08 baseline description.
+- Config: see [Configuration](../README.md#configuration). New in C09: none for the application; `C08_DB_*` for tests were already introduced in C08.
+
+**Clean checkout / build / test / run commands and environment:** exactly [Build, test and run from a clean checkout](../README.md#build-test-and-run-from-a-clean-checkout) above (`git clone`, `git checkout c09-rc1`, `bash scripts/ci.sh`). Environment of the recorded run: Windows 11 Pro, Git Bash (`MINGW64_NT-10.0-26300`), Java 21.0.12.1, Docker 27.4.0.
+
+**CI job or local automated script and actual log:**
+
+- Local automated script `scripts/ci.sh`: **PASS**, exit code 0, on commit `485b50c` with a clean worktree. Log: [`clean-clone-485b50c-verify.log`](evidence/c09/clean-clone-485b50c-verify.log), summary with per-class counts: [`clean-clone-485b50c-summary.txt`](evidence/c09/clean-clone-485b50c-summary.txt), smoke log: [`clean-clone-485b50c-smoke.log`](evidence/c09/clean-clone-485b50c-smoke.log).
+- GitHub Actions workflow `.github/workflows/ci.yml` (push / pull request, runs the same script on `ubuntu-latest` with Temurin 21): **NOT RUN**. The branch has not been pushed yet. Next action: push `feat/add-C09`, open the pull request, link the run here. Until then the workflow file itself is unverified.
+
+**Independent reproducer, exact steps and outcome:**
+
+- Fresh-directory reproduction on the author's machine: **PASS**. `git clone` of the repository into a new empty directory, `git checkout c09-rc1`, `bash scripts/ci.sh` with an **empty Maven repository** (`MAVEN_ARGS=-Dmaven.repo.local=<new dir>`, 572 artifacts downloaded from Maven Central), no files copied from the working copy. Result: 37 tests, smoke `GET /vehicles` 200 and `GET /reservations` 200, `RESULT: PASS`.
+- Reproduction by a **different team member**: **NOT RUN**. This is required by C09 and cannot be replaced by the run above (same machine, same person, Docker image and Maven wrapper already cached). Next action: Adam Murcko or Zuzka Plaskova follows the section above on their own machine and records OS, Java version, commands, the `summary.txt` and any blocker here.
+
+**Artifact identity / file / hash / tag and migration assumptions:**
+
+- Source: tag `c09-rc1` = `485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57`.
+- Artifact: `target/autorepo-0.0.1-SNAPSHOT.jar`, 54 547 594 bytes, SHA-256 `5beedf4614a121d0ce5d568ccfea6f4513c276c7d6407eb1d74987add8033d0d` (built in the clean clone, the same file the smoke and live HTTP checks ran).
+- The jar is **not bit-reproducible**: an earlier build of the same sources had a different hash because archive timestamps differ. The hash identifies this one file; a rebuild is identified by commit + test log. The jar is not published anywhere; the Maven version is still `0.0.1-SNAPSHOT`.
+- Migration assumptions: none needed. Existing `CONFIRMED` rows starting within 2 hours become non-cancellable when this version starts (intended). The Docker image (`Dockerfile`, builds with `-DskipTests`) was **NOT RUN** for this candidate.
+
+**Rollback / recovery limitation, residual risks:**
+
+- Rollback = run the previous jar (build of `2c48170`) or `git revert 485b50c`. No schema change, so nothing to migrate back. **Not tested.**
+- Rolling back code does not undo data: reservations cancelled, kept or set to `EXPIRED` while this version ran stay as they are. Under the old code a late approval would have left such a row `PENDING_APPROVAL` until the next scheduler sweep, so the end state is the same within about a minute.
+- Direct SQL (pgAdmin) can still write any state; the cut-off is enforced only through the application (declared limitation from C08).
+- No role model: anyone can call cancel/approve (known limitation, unchanged).
+- Clock: the rule uses the server `Clock` (UTC). `DataInitializer` and two older tests still use JVM-local time (R-05, unchanged).
+- Concurrency (R-01): cancel racing a parallel approve/confirm on the same row is not tested.
+- OP-02 refuses queries that start in less than 2 hours (`INSUFFICIENT_LEAD_TIME`), so "interval stays `UNAVAILABLE`" at `S − 1h` (AC-02) is verified on the committed blocking row, and through OP-02 only at the `S − 2h` boundary.
+- The after-commit ordering of the "expired" notification is implemented, not asserted by a test (the notification service is a logging stub).
+
+**Release decision: CONDITIONAL** — owner Radim Pukalík, 2026-11-16.
+
+- Rationale: every accepted acceptance condition and the C08 regression set were executed against PostgreSQL with committed-state reads and passed; the build is automated in one script; the candidate is identified by tag, jar hash, dependency list and schema dump.
+- Conditions before READY: (1) reproduction by a different team member passes; (2) the GitHub Actions run on the pushed branch is green; (3) Adam's review of the diff is recorded.
+- What changes the decision: a failure of any of the three conditions, or a reviewer rejecting the AC-03 boundary → **HOLD** until fixed and re-run. A green CI run alone is not approval to deploy.
+
 
 ### Step 0–1 — Reviewed decision and bounded delta
 

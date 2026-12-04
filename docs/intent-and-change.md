@@ -106,7 +106,7 @@ A web-based reservation platform for individuals and organizations to check avai
 
 ## C08 / CR-08 — Controlled Change Card: cancellation cut-off for confirmed reservations
 
-**Status:** `ACCEPTED — Option A` (owner Radim Pukalík, 2026-11-15). Peer review by Adam Murcko: **APPROVE with conditions C09-R1..R3** (see Peer review). **IMPLEMENTED in C09** on branch `feat/add-C09`; execution evidence, clean checkout and the release decision are in the [C09 record](../README.md#c09--integration-ci-and-release-record) (IMPLEMENTED ≠ VERIFIED: read the record for what was actually run).
+**Status:** `ACCEPTED — Option A` (owner Radim Pukalík, 2026-11-15). Peer review by Adam Murcko: **APPROVE with conditions C09-R1..R3** (see Peer review). **IMPLEMENTED in C09** on branch `feat/add-C09`; execution evidence, clean checkout and the release decision are in the [C09 record](evidence-and-evolution.md#c09--integration-ci-and-release-record) (IMPLEMENTED ≠ VERIFIED: read the record for what was actually run).
 
 ### Change source and concrete project need
 

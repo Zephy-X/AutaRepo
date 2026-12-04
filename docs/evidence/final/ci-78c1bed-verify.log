@@ -1,0 +1,449 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< cz.vsb.autarepo:autorepo >----------------------
+[INFO] Building AutoRepo 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ autorepo ---
+[INFO] Deleting C:\Users\radim\Desktop\autorepo\AutaRepo\target
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ autorepo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 15 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ autorepo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 28 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ autorepo ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ autorepo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ autorepo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cz.vsb.autarepo.autorepo.common.domain.ReservationRulesTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.114 s -- in cz.vsb.autarepo.autorepo.common.domain.ReservationRulesTest
+[INFO] Running cz.vsb.autarepo.autorepo.common.exception.GlobalExceptionHandlerTest
+13:54:05.189 [main] ERROR cz.vsb.autarepo.autorepo.common.exception.GlobalExceptionHandler -- Request failed: POST /reservations -> HTTP 500 error page (org.springframework.dao.DataAccessResourceFailureException)
+org.springframework.dao.DataAccessResourceFailureException: database down
+	at cz.vsb.autarepo.autorepo.common.exception.GlobalExceptionHandlerTest.technicalFailureReturns500AndLogsOperationAndType(GlobalExceptionHandlerTest.java:21)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502)
+	at org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:61)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:124)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:163)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:148)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:123)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:99)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:66)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:47)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:39)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invokeVoid(InterceptingExecutableInvoker.java:71)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$0(TestMethodTestDescriptor.java:219)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:215)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:157)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:176)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:36)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:52)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:246)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:218)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:179)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:108)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:66)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:157)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:65)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:125)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$2(InterceptingLauncher.java:57)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:56)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray(ReflectionUtils.java:125)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithCancellationToken(LauncherAdapter.java:68)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:54)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.125 s -- in cz.vsb.autarepo.autorepo.common.exception.GlobalExceptionHandlerTest
+[INFO] Running cz.vsb.autarepo.autorepo.common.time.UserTimeTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in cz.vsb.autarepo.autorepo.common.time.UserTimeTest
+[INFO] Running cz.vsb.autarepo.autorepo.feature.reservation.ReservationC08BaselineIntegrationTest
+13:54:05.436 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationC08BaselineIntegrationTest
+13:54:05.530 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationC08BaselineIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-04T13:54:05.858+01:00  INFO 10856 --- [           main] .r.ReservationC08BaselineIntegrationTest : Starting ReservationC08BaselineIntegrationTest using Java 21.0.12.1 with PID 10856 (started by radim in C:\Users\radim\Desktop\autorepo\AutaRepo)
+2026-12-04T13:54:05.860+01:00  INFO 10856 --- [           main] .r.ReservationC08BaselineIntegrationTest : The following 1 profile is active: "test"
+2026-12-04T13:54:06.299+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T13:54:06.342+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 36 ms. Found 3 JPA repository interfaces.
+2026-12-04T13:54:06.987+01:00  INFO 10856 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T13:54:07.058+01:00  INFO 10856 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-04T13:54:07.522+01:00  INFO 10856 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T13:54:07.547+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T13:54:07.682+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@67a3dd86
+2026-12-04T13:54:07.683+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T13:54:07.710+01:00  WARN 10856 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-04T13:54:07.730+01:00  INFO 10856 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/autorepo_ci]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.15
+	Default catalog/schema: autorepo_ci/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T13:54:08.566+01:00  INFO 10856 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T13:54:08.628+01:00  INFO 10856 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T13:54:08.696+01:00  INFO 10856 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-04T13:54:09.592+01:00  WARN 10856 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T13:54:09.991+01:00  INFO 10856 --- [           main] .r.ReservationC08BaselineIntegrationTest : Started ReservationC08BaselineIntegrationTest in 4.416 seconds (process running for 5.659)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\radim\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.11\byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-04T13:54:10.333+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 1 expired for user #1 on vehicle #2
+2026-12-04T13:54:10.451+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 3 confirmed for user #2 on vehicle #3
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.311 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationC08BaselineIntegrationTest
+[INFO] Running cz.vsb.autarepo.autorepo.feature.reservation.ReservationC09DefectIntegrationTest
+2026-12-04T13:54:10.539+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationC09DefectIntegrationTest]: ReservationC09DefectIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:10.542+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationC09DefectIntegrationTest
+2026-12-04T13:54:10.543+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationC09DefectIntegrationTest]: ReservationC09DefectIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:10.544+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationC09DefectIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-04T13:54:10.569+01:00  INFO 10856 --- [           main] .f.r.ReservationC09DefectIntegrationTest : Starting ReservationC09DefectIntegrationTest using Java 21.0.12.1 with PID 10856 (started by radim in C:\Users\radim\Desktop\autorepo\AutaRepo)
+2026-12-04T13:54:10.569+01:00  INFO 10856 --- [           main] .f.r.ReservationC09DefectIntegrationTest : The following 1 profile is active: "test"
+2026-12-04T13:54:10.658+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T13:54:10.669+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 9 ms. Found 3 JPA repository interfaces.
+2026-12-04T13:54:10.741+01:00  INFO 10856 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T13:54:10.761+01:00  INFO 10856 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T13:54:10.761+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-04T13:54:10.773+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@2c663246
+2026-12-04T13:54:10.773+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-04T13:54:10.776+01:00  WARN 10856 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-04T13:54:10.781+01:00  INFO 10856 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/autorepo_ci]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.15
+	Default catalog/schema: autorepo_ci/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T13:54:10.821+01:00  INFO 10856 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T13:54:10.866+01:00  INFO 10856 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T13:54:10.922+01:00  WARN 10856 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T13:54:10.995+01:00  INFO 10856 --- [           main] .f.r.ReservationC09DefectIntegrationTest : Started ReservationC09DefectIntegrationTest in 0.447 seconds (process running for 6.664)
+2026-12-04T13:54:11.028+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 1 rejected for user #1 on vehicle #1
+2026-12-04T13:54:11.770+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:11.771+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:11.772+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-04T13:54:12.273+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 3 expired for user #4 on vehicle #4
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.455 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationC09DefectIntegrationTest
+[INFO] Running cz.vsb.autarepo.autorepo.feature.reservation.ReservationCr08CancellationCutoffIntegrationTest
+2026-12-04T13:54:12.995+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationCr08CancellationCutoffIntegrationTest]: ReservationCr08CancellationCutoffIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:12.997+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationCr08CancellationCutoffIntegrationTest
+2026-12-04T13:54:12.997+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationCr08CancellationCutoffIntegrationTest]: ReservationCr08CancellationCutoffIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:12.998+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationCr08CancellationCutoffIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-04T13:54:13.018+01:00  INFO 10856 --- [           main] ionCr08CancellationCutoffIntegrationTest : Starting ReservationCr08CancellationCutoffIntegrationTest using Java 21.0.12.1 with PID 10856 (started by radim in C:\Users\radim\Desktop\autorepo\AutaRepo)
+2026-12-04T13:54:13.018+01:00  INFO 10856 --- [           main] ionCr08CancellationCutoffIntegrationTest : The following 1 profile is active: "test"
+2026-12-04T13:54:13.099+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T13:54:13.109+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 8 ms. Found 3 JPA repository interfaces.
+2026-12-04T13:54:13.170+01:00  INFO 10856 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T13:54:13.188+01:00  INFO 10856 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T13:54:13.189+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-04T13:54:13.201+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@2bc239ff
+2026-12-04T13:54:13.201+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-04T13:54:13.204+01:00  WARN 10856 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-04T13:54:13.208+01:00  INFO 10856 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/autorepo_ci]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.15
+	Default catalog/schema: autorepo_ci/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T13:54:13.246+01:00  INFO 10856 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T13:54:13.290+01:00  INFO 10856 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T13:54:13.336+01:00  WARN 10856 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T13:54:13.400+01:00  INFO 10856 --- [           main] ionCr08CancellationCutoffIntegrationTest : Started ReservationCr08CancellationCutoffIntegrationTest in 0.4 seconds (process running for 9.069)
+2026-12-04T13:54:13.417+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:13.417+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:13.418+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-04T13:54:13.460+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:13.461+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:13.461+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-04T13:54:13.502+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:13.502+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:13.502+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-04T13:54:13.514+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 5 cancelled for user #3 on vehicle #3
+2026-12-04T13:54:13.541+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:13.541+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:13.542+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-04T13:54:13.552+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 6 cancelled for user #4 on vehicle #4
+2026-12-04T13:54:13.556+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 7 cancelled for user #4 on vehicle #4
+2026-12-04T13:54:13.594+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:13.594+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:13.595+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-04T13:54:13.621+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:13.621+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:13.622+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-04T13:54:13.646+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:13.646+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:13.647+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-04T13:54:13.672+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 12 confirmed for user #7 on vehicle #7
+2026-12-04T13:54:13.734+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:13.734+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:13.735+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.820 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationCr08CancellationCutoffIntegrationTest
+[INFO] Running cz.vsb.autarepo.autorepo.feature.reservation.ReservationLifecycleIntegrationTest
+2026-12-04T13:54:13.816+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationLifecycleIntegrationTest]: ReservationLifecycleIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:13.818+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationLifecycleIntegrationTest
+2026-12-04T13:54:13.819+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationLifecycleIntegrationTest]: ReservationLifecycleIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:13.819+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationLifecycleIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-04T13:54:13.837+01:00  INFO 10856 --- [           main] .f.r.ReservationLifecycleIntegrationTest : Starting ReservationLifecycleIntegrationTest using Java 21.0.12.1 with PID 10856 (started by radim in C:\Users\radim\Desktop\autorepo\AutaRepo)
+2026-12-04T13:54:13.837+01:00  INFO 10856 --- [           main] .f.r.ReservationLifecycleIntegrationTest : The following 1 profile is active: "test"
+2026-12-04T13:54:13.918+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T13:54:13.927+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 7 ms. Found 3 JPA repository interfaces.
+2026-12-04T13:54:13.975+01:00  INFO 10856 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T13:54:13.992+01:00  INFO 10856 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T13:54:13.992+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-12-04T13:54:14.135+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection conn0: url=jdbc:h2:mem:autorepo user=SA
+2026-12-04T13:54:14.136+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-12-04T13:54:14.140+01:00  WARN 10856 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-04T13:54:14.146+01:00  INFO 10856 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:autorepo]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: autorepo/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T13:54:14.214+01:00  INFO 10856 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T13:54:14.241+01:00  INFO 10856 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T13:54:14.289+01:00  WARN 10856 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T13:54:14.357+01:00  INFO 10856 --- [           main] .f.r.ReservationLifecycleIntegrationTest : Started ReservationLifecycleIntegrationTest in 0.536 seconds (process running for 10.026)
+2026-12-04T13:54:14.405+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 1 pending approval for user #1 on vehicle #1
+2026-12-04T13:54:14.422+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 3 pending approval for user #2 on vehicle #2
+2026-12-04T13:54:14.424+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 3 confirmed for user #2 on vehicle #2
+2026-12-04T13:54:14.430+01:00  INFO 10856 --- [           main] c.v.a.a.f.r.NotificationServiceStub      : NOTIFICATION [STUB]: Reservation 4 expired for user #3 on vehicle #3
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.616 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationLifecycleIntegrationTest
+[INFO] Running cz.vsb.autarepo.autorepo.feature.reservation.ReservationPersistenceSpikeTest
+2026-12-04T13:54:14.433+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationPersistenceSpikeTest]: ReservationPersistenceSpikeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:14.434+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationPersistenceSpikeTest
+2026-12-04T13:54:14.435+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationPersistenceSpikeTest]: ReservationPersistenceSpikeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:14.435+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationPersistenceSpikeTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-04T13:54:14.454+01:00  INFO 10856 --- [           main] .a.a.f.r.ReservationPersistenceSpikeTest : Starting ReservationPersistenceSpikeTest using Java 21.0.12.1 with PID 10856 (started by radim in C:\Users\radim\Desktop\autorepo\AutaRepo)
+2026-12-04T13:54:14.455+01:00  INFO 10856 --- [           main] .a.a.f.r.ReservationPersistenceSpikeTest : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T13:54:14.535+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T13:54:14.545+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 9 ms. Found 3 JPA repository interfaces.
+2026-12-04T13:54:14.594+01:00  INFO 10856 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T13:54:14.609+01:00  INFO 10856 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T13:54:14.611+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Starting...
+2026-12-04T13:54:14.624+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-5 - Added connection org.postgresql.jdbc.PgConnection@65b603a3
+2026-12-04T13:54:14.624+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Start completed.
+2026-12-04T13:54:14.647+01:00  INFO 10856 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/autorepodb]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.15
+	Default catalog/schema: autorepodb/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T13:54:14.684+01:00  INFO 10856 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T13:54:14.728+01:00  INFO 10856 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T13:54:14.767+01:00  WARN 10856 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T13:54:14.822+01:00  INFO 10856 --- [           main] .a.a.f.r.ReservationPersistenceSpikeTest : Started ReservationPersistenceSpikeTest in 0.385 seconds (process running for 10.49)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.409 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationPersistenceSpikeTest
+[INFO] Running cz.vsb.autarepo.autorepo.feature.reservation.ReservationServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.534 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationServiceTest
+[INFO] Running cz.vsb.autarepo.autorepo.feature.reservation.ReservationUserTimeZoneIntegrationTest
+2026-12-04T13:54:15.387+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationUserTimeZoneIntegrationTest]: ReservationUserTimeZoneIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:15.390+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationUserTimeZoneIntegrationTest
+2026-12-04T13:54:15.392+01:00  INFO 10856 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cz.vsb.autarepo.autorepo.feature.reservation.ReservationUserTimeZoneIntegrationTest]: ReservationUserTimeZoneIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T13:54:15.394+01:00  INFO 10856 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cz.vsb.autarepo.autorepo.AutoRepoApplication for test class cz.vsb.autarepo.autorepo.feature.reservation.ReservationUserTimeZoneIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-04T13:54:15.437+01:00  INFO 10856 --- [           main] r.ReservationUserTimeZoneIntegrationTest : Starting ReservationUserTimeZoneIntegrationTest using Java 21.0.12.1 with PID 10856 (started by radim in C:\Users\radim\Desktop\autorepo\AutaRepo)
+2026-12-04T13:54:15.438+01:00  INFO 10856 --- [           main] r.ReservationUserTimeZoneIntegrationTest : The following 1 profile is active: "test"
+2026-12-04T13:54:15.597+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T13:54:15.615+01:00  INFO 10856 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 14 ms. Found 3 JPA repository interfaces.
+2026-12-04T13:54:15.744+01:00  INFO 10856 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T13:54:15.776+01:00  INFO 10856 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T13:54:15.777+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
+2026-12-04T13:54:15.780+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-6 - Added connection conn10: url=jdbc:h2:mem:usertimezone user=SA
+2026-12-04T13:54:15.780+01:00  INFO 10856 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
+2026-12-04T13:54:15.780+01:00  WARN 10856 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-04T13:54:15.780+01:00  INFO 10856 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:usertimezone]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: usertimezone/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T13:54:15.845+01:00  INFO 10856 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T13:54:15.855+01:00  INFO 10856 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T13:54:15.941+01:00  WARN 10856 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-04T13:54:16.059+01:00  INFO 10856 --- [           main] r.ReservationUserTimeZoneIntegrationTest : Started ReservationUserTimeZoneIntegrationTest in 0.661 seconds (process running for 11.727)
+2026-12-04T13:54:16.071+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:16.071+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:16.071+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-04T13:54:16.157+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:16.157+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:16.158+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-04T13:54:16.183+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:16.183+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:16.184+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-04T13:54:16.233+01:00  INFO 10856 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T13:54:16.233+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T13:54:16.234+01:00  INFO 10856 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.928 s -- in cz.vsb.autarepo.autorepo.feature.reservation.ReservationUserTimeZoneIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 53, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ autorepo ---
+[INFO] Building jar: C:\Users\radim\Desktop\autorepo\AutaRepo\target\autorepo-0.0.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.1.1:repackage (repackage) @ autorepo ---
+[INFO] Replacing main artifact C:\Users\radim\Desktop\autorepo\AutaRepo\target\autorepo-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\radim\Desktop\autorepo\AutaRepo\target\autorepo-0.0.1-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.970 s
+[INFO] Finished at: 2026-12-04T13:54:17+01:00
+[INFO] ------------------------------------------------------------------------
