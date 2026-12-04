@@ -1,0 +1,52 @@
+# C12 P1 method A - operator readbacks (team only). Commit fe8800a, jar sha256 f978d86f506afdb82b102ec23f90bdce040afd5e95303fc909e472525fa303b6
+# D = 2026-12-04 (stack reset 2026-12-04 13:04:57 Europe/Prague, CET)
+
+## BEFORE (after reset, before consent)  13:04:57
+ id |          vehicle          | appr | usr |   state   |   start_prague   |    end_prague    |  start_utc  | deadline_prague |  created_utc   
+----+---------------------------+------+-----+-----------+------------------+------------------+-------------+-----------------+----------------
+  1 | Skoda Octavia (OV-123AB)  | f    |   1 | CONFIRMED | 2026-12-07 10:00 | 2026-12-09 18:00 | 12-07 09:00 |                 | 12-04 12:04:42
+  2 | Toyota Corolla (TK-987CD) | f    |   2 | DRAFT     | 2026-12-14 09:00 | 2026-12-16 19:00 | 12-14 08:00 |                 | 12-04 12:04:42
+(2 rows)
+
+
+## AFTER A1 (participant said DONE WITH A1)  13:06:28
+ id |          vehicle          | appr | usr |   state   |   start_prague   |    end_prague    |  start_utc  | deadline_prague |  created_utc   
+----+---------------------------+------+-----+-----------+------------------+------------------+-------------+-----------------+----------------
+  1 | Skoda Octavia (OV-123AB)  | f    |   1 | CONFIRMED | 2026-12-07 10:00 | 2026-12-09 18:00 | 12-07 09:00 |                 | 12-04 12:04:42
+  2 | Toyota Corolla (TK-987CD) | f    |   2 | DRAFT     | 2026-12-14 09:00 | 2026-12-16 19:00 | 12-14 08:00 |                 | 12-04 12:04:42
+  3 | Skoda Octavia (OV-123AB)  | f    |   3 | CONFIRMED | 2026-12-11 08:00 | 2026-12-11 18:00 | 12-11 07:00 |                 | 12-04 12:06:01
+(3 rows)
+
+$ blocking OV-123AB "2026-12-11 08:00" "2026-12-11 18:00"
+ id |   state   | usr |   start_prague   |    end_prague    
+----+-----------+-----+------------------+------------------
+  3 | CONFIRMED |   3 | 2026-12-11 08:00 | 2026-12-11 18:00
+(1 row)
+
+$ availability 1 2026-12-11 8 18
+OP-02 answer: UNAVAILABLE
+
+## AFTER A2 (participant said DONE WITH A2)  13:07:25
+ id |          vehicle          | appr | usr |   state   |   start_prague   |    end_prague    |  start_utc  | deadline_prague |  created_utc   
+----+---------------------------+------+-----+-----------+------------------+------------------+-------------+-----------------+----------------
+  1 | Skoda Octavia (OV-123AB)  | f    |   1 | CANCELLED | 2026-12-07 10:00 | 2026-12-09 18:00 | 12-07 09:00 |                 | 12-04 12:04:42
+  2 | Toyota Corolla (TK-987CD) | f    |   2 | DRAFT     | 2026-12-14 09:00 | 2026-12-16 19:00 | 12-14 08:00 |                 | 12-04 12:04:42
+  3 | Skoda Octavia (OV-123AB)  | f    |   3 | CONFIRMED | 2026-12-11 08:00 | 2026-12-11 18:00 | 12-11 07:00 |                 | 12-04 12:06:01
+(3 rows)
+
+$ blocking OV-123AB "2026-12-07 10:00" "2026-12-09 18:00"
+ id | state | usr | start_prague | end_prague 
+----+-------+-----+--------------+------------
+(0 rows)
+
+$ availability 1 2026-12-07 10 18
+OP-02 answer: AVAILABLE
+
+## FINAL (after debrief, browser closed)  13:08:05
+ id |          vehicle          | appr | usr |   state   |   start_prague   |    end_prague    |  start_utc  | deadline_prague |  created_utc   
+----+---------------------------+------+-----+-----------+------------------+------------------+-------------+-----------------+----------------
+  1 | Skoda Octavia (OV-123AB)  | f    |   1 | CANCELLED | 2026-12-07 10:00 | 2026-12-09 18:00 | 12-07 09:00 |                 | 12-04 12:04:42
+  2 | Toyota Corolla (TK-987CD) | f    |   2 | DRAFT     | 2026-12-14 09:00 | 2026-12-16 19:00 | 12-14 08:00 |                 | 12-04 12:04:42
+  3 | Skoda Octavia (OV-123AB)  | f    |   3 | CONFIRMED | 2026-12-11 08:00 | 2026-12-11 18:00 | 12-11 07:00 |                 | 12-04 12:06:01
+(3 rows)
+

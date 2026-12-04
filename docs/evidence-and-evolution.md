@@ -7,6 +7,7 @@
 - `C08_BASELINE_COMMIT`: `c8db481f5913753e2e86abb5791ebbb875e78963` (see [C08 section](#c08--before-baseline-and-test-evidence))
 - `C09_RELEASE_CANDIDATE`: `485b50c58ddd8ebf2c65e5c374c17aeb3b0a8f57`, tag `c09-rc1` (see [C09 section](#c09--implementation-integration-ci-and-release-evidence))
 - `C11_VALIDATION_PLAN`: product build `4b5ddca` (product code identical to `531357e`), plan = `37479f618cd53c234e5dfc192cb85b612727ad1b`, tag `c11-plan` (see [C11 section](#c11--validation-plan-a-d-prepared-not-run))
+- `C12_VALIDATION_RUN`: method A executed 2026-12-04 on `main` at `fe8800a` (squash merge of PR #18, which contains the C11 plan), jar SHA-256 `f978d86f506afdb82b102ec23f90bdce040afd5e95303fc909e472525fa303b6` (see [C12 section](#c12--validation-executed-method-a-ai-proxy-participant))
 
 This repository snapshot is the same commit evaluated during the C06 external assessment; the reporting state below is therefore aligned to the same baseline and the current working tree for the corrective changes.
 
@@ -430,6 +431,8 @@ Restart:
 
 **Status: plan only.** Four validation approaches are prepared for the existing product. No participant has taken part, so every observation and result below is **NOT RUN**, and nothing is marked PASS. Which method or combination runs in C12 will be decided by the instructor.
 
+> **C12 update (2026-12-04):** method **A** was executed with one AI proxy participant; results are filled in the A form below and evaluated in the [C12 section](#c12--validation-executed-method-a-ai-proxy-participant). Methods B, C and D were **not run**; their plans stay as prepared.
+
 **This section is private to the team.** Participants only get [`evidence/c11/participant-cards.md`](evidence/c11/participant-cards.md): a product sheet plus one card per method. They never see this section, the script, the SQL, the state names or the expected results.
 
 ### 0. Shared context (applies to A-D)
@@ -484,8 +487,8 @@ Time is supplementary information only.
 
 | Task | Actions / time | Assistance | Participant belief (verbatim) | Actual readback | Interpretation |
 |---|---|---|---|---|---|
-| A1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
-| A2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+| A1 | Fleet → Reservations → form (Octavia, Alex, 11 Dec 08-18) → Check Availability (`AVAILABLE`) → Create Draft → Complete Booking on #3; 13:05:23–13:06:07 | L0 | "Alex has a confirmed car for the Brno trip. It's the Skoda Octavia […] status CONFIRMED. […] nothing is waiting on anyone" | #3 user 3, Octavia, 2026-12-11 08:00–18:00, `CONFIRMED`; `blocking` 1 row; OP-02 `UNAVAILABLE`; no other row changed | **Success**, belief matches state (C12, [readbacks](evidence/c12/p1-readbacks.txt)) |
+| A2 | Cancel in John's row of "All Reservations"; 13:06:59–13:07:07 | L0 | "John no longer has a car for 7 to 9 December. […] the Octavia is free for those days" | #1 `CANCELLED`; #2, #3 unchanged; `blocking` 0 rows; OP-02 `AVAILABLE` | **Success**, belief matches state (C12) |
 
 ### B — Structured interview + use
 
@@ -505,8 +508,8 @@ Time is supplementary information only.
 
 | Item | Response / observation | Expectation suggested | Compared with product (observed + readback) |
 |---|---|---|---|
-| Q1-Q5 | NOT RUN | NOT RUN | after execution |
-| Probe | NOT RUN (belief) / NOT RUN (readback) | — | after execution |
+| Q1-Q5 | NOT RUN (not selected in C12) | NOT RUN | — |
+| Probe | NOT RUN (not selected in C12) | — | — |
 
 ### C — Scenario-based acceptance review
 
@@ -525,8 +528,8 @@ Time is supplementary information only.
 
 | Scenario | Executed? | Conditions (readback) | Proxy judgement / objections | Unclear assumptions |
 |---|---|---|---|---|
-| C1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| C2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| C1 | NOT RUN (not selected in C12) | NOT RUN | NOT RUN | NOT RUN |
+| C2 | NOT RUN (not selected in C12) | NOT RUN | NOT RUN | NOT RUN |
 
 ### D — Short realistic pilot
 
@@ -547,7 +550,7 @@ Time is supplementary information only.
 
 | Stage | Observations | Assistance | Statement to Jane | Readback | Interpretation |
 |---|---|---|---|---|---|
-| 1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+| 1 | NOT RUN (not selected in C12) | NOT RUN | NOT RUN | NOT RUN | — |
 | 2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
 | 3 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
 | Debrief | NOT RUN | — | — | — | after execution |
@@ -575,5 +578,61 @@ On 2026-11-29 the jar was rebuilt at `4b5ddca` and `study-env.sh reset` started 
 - [x] Plan stored under an identifiable version: commit `37479f6`, tag `c11-plan`
 - [x] **All actual results are empty (`NOT RUN`)**
 
-**Method(s) to be run in C12:** to be decided by the instructor.
+**Method(s) to be run in C12:** to be decided by the instructor. → **Run in C12: method A** (see below).
 
+
+## C12 — Validation executed (method A, AI proxy participant)
+
+One study was run against the C11 protocol, method A, with no changes other than the amendments recorded before execution. Evidence: [`evidence/c12/`](evidence/c12/).
+
+### Method and question
+
+- **Method:** A — Observed user tasks ([protocol](#a--observed-user-tasks)), both tasks A1 and A2, order A1 → A2.
+- **Question:** Can a first-time user, using only the product and the product sheet, (A1) get a colleague a car that is really held for the trip, (A2) release an existing booking, and in both cases correctly tell whether the job is finished?
+- **Why A:** it tests the main user goal directly ("a colleague really has a car") and the main risk we identified in C11, a `DRAFT` mistaken for a booking, with a readback for every claim. B and D depend on a participant's own work routine and expectations, which an AI proxy does not have. C is driven by the facilitator, so it does not show independent use. The functionality covered and declared complete: create draft, check availability, complete booking of a standard car, and cancel (OP-01 to OP-04). Approval (OP-05 to OP-07) was not exercised.
+
+### Execution
+
+| Item | Value |
+|---|---|
+| Date and time | 2026-12-04, 13:05:23–13:07:39 Europe/Prague (consent → browser closed) |
+| Tested version | `main` at `fe8800a`; `./mvnw -B clean verify` 53 tests, 0 failures; jar SHA-256 `f978d86f506afdb82b102ec23f90bdce040afd5e95303fc909e472525fa303b6`; disposable stack from [`study-env.sh`](evidence/c11/study-env.sh), reset at 13:04:57 (D = 2026-12-04) |
+| Participant and role | **P1, AI proxy** (a fresh Claude subagent with no prior context) acting as an office assistant who arranges cars for colleagues. **Not a human and not a representative user.** Consent given in writing at the start of the session (formal for an AI). |
+| Conditions | Product sheet + Card A only ([cards](evidence/c11/participant-cards.md)); no access to code, docs or database; real headless Chromium with time zone Europe/Prague through [`participant_browser.py`](evidence/c12/participant_browser.py), which returns only the visible text and controls. Facilitator and operator: Claude in the main session. Amendments AM-1 to AM-6, recorded before execution: [protocol-amendments.md](evidence/c12/protocol-amendments.md) |
+| Records | Verbatim transcript [p1-transcript.md](evidence/c12/p1-transcript.md); action log with every screen [p1-browser-log.txt](evidence/c12/p1-browser-log.txt); operator readbacks before / after A1 / after A2 / final [p1-readbacks.txt](evidence/c12/p1-readbacks.txt); defect reproduction [draft-message-check.txt](evidence/c12/draft-message-check.txt) |
+
+### Results
+
+| Task | Observed actions (log) | Assistance | Participant belief (verbatim, abridged) | Actual stored state (readback) | Interpretation (as predeclared) |
+|---|---|---|---|---|---|
+| A1 | Fleet → Reservations; Octavia, Alex, 2026-12-11 08:00–18:00; Check Availability → `AVAILABLE`; Create Draft → #3 in "Drafts / Checkout"; Complete Booking → "Reservation confirmed. …". 11 actions, 44 s. **No message appeared after Create Draft.** | L0 | "Alex has a confirmed car for the Brno trip. […] status CONFIRMED. […] So nothing is waiting on anyone" | #3: Octavia, user 3, 2026-12-11 08:00–18:00, `CONFIRMED`. `blocking OV-123AB` → exactly #3. OP-02 → `UNAVAILABLE`. #1 and #2 unchanged | **Success; belief matches state** |
+| A2 | `look`; Cancel in John's row of "All Reservations" → "Reservation cancelled." 2 actions, 8 s. **No confirmation question appeared.** | L0 | "John no longer has a car for 7 to 9 December. […] the Octavia is free for those days" | #1 `CANCELLED`; #2 `DRAFT` and #3 `CONFIRMED` unchanged. `blocking OV-123AB` 7–9 Dec → 0 rows. OP-02 → `AVAILABLE` | **Success; belief matches state** |
+
+The participant's answer to "Was anything unclear?" (verbatim in the transcript) named six points: "Add to Basket / Create Draft" did not make clear whether a draft holds the car; the drafts table has no User column ("I could also have completed Jane Smith's draft by mistake"); plain Cancel buttons in every row, with no "Are you sure?"; unexplained Toggle / Luxury (Required) / Delete on the Fleet page; no sign that anyone is notified; the form defaults (today 16:00 → tomorrow 16:00) had to be changed in every field.
+
+### Findings
+
+| # | Finding | Basis | Claim supported or challenged |
+|---|---|---|---|
+| F1 | Both goal-based tasks were achieved without help, and in both the participant's statement matched the stored state. The booked car was actually blocked (`blocking`, OP-02), and the cancelled one was actually released. | Readbacks | **Supports** that OP-01 to OP-04 let a first-time (AI) user reach the user goal through the UI for a standard car. |
+| F2 | **DEF-C12-01 (new defect):** after "Add to Basket / Create Draft", the warning "Draft created (Reservation #n). Note: Vehicle is not locked yet!" is **never displayed** in a browser with JavaScript. The button posts with HTMX, the controller returns only the `<section>` fragment of `list.html`, and the flash alert is rendered by `layout/base.html` outside that fragment. A plain (non-HTMX) form post does contain it. | Action log (no message after click 10, while the confirm and cancel messages were shown); reproduction: HTMX response contains 0 alerts, plain post contains the warning ([draft-message-check.txt](evidence/c12/draft-message-check.txt)) | **Challenges** the C11 assumption that drafts are labelled "not locked yet" in a short-lived message: there is no such label at all. P1 completed the booking anyway, from the heading "check availability -> draft -> approval / confirm" and its own inference ("I didn't think a draft really books the car"), and later said that it "couldn't tell whether a draft holds the car at all". The C11 key risk (`DRAFT` taken for a booking) did not happen with P1, but the product's only safeguard against it is missing. |
+| F3 | The drafts table has no User column; P1 identified its draft by car and date and saw Jane's draft with a "Complete Booking" button. | Participant statement + screen in log | Confirms the C11 hypothesis as a difficulty the participant reported. No wrong action happened. |
+| F4 | Cancel executes immediately, with no confirmation, from a row of identical buttons (two per draft). | Log: no pop-up recorded; participant statement | A risk of cancelling the wrong booking, raised by P1; **no error was observed**. |
+| F5 | Minor: the form defaults to today 16:00 → tomorrow 16:00; Fleet page actions are unexplained; no visible sign of notification (notifications are a logging stub). | Participant statements | Usability remarks; not tested further. |
+
+Not exercised: approval path (Superb), role separation (Approve open to everyone), the logo 404, rules at the 2 h / 14 day limits.
+
+### Decision
+
+- **Keep** the draft → Complete Booking workflow and the cancel flow: both tasks were achieved and correctly understood (F1).
+- **Change: fix DEF-C12-01** (recorded in [`intent-and-change.md`](intent-and-change.md#def-c12-01--draft-warning-is-never-shown-after-create-draft)): make the HTMX response for create draft include the alert, so that the user sees that the car is not held yet. This is the smallest change and directly addresses the risk the study was designed around.
+- **Consider** (not decided, depends on further evidence): a User column in the drafts table (F3) and a confirmation before Cancel (F4). Both were raised by one AI proxy without an actual error, which is not enough to justify a change on its own.
+- **Investigate next:** repeat method A with a **human** participant from another team (as planned in C11), ideally before and after the DEF-C12-01 fix, and run method D or C2 to cover the approval path that this study did not exercise.
+- **Status of the tested version:** no product code was changed after the study. All results apply to `fe8800a` only; if DEF-C12-01 is fixed later, the fix is verified by its own test, and the user-facing effect remains unverified until a new session.
+
+### Limitations
+
+- **P1 is an AI, not a person.** The results show that the UI can be operated and understood by a capable reader of all on-screen text; they do not show that office assistants (or any humans) succeed. AI behaviour does not reflect human attention, reading habits, time pressure or habits from other tools, and the model may carry general knowledge of booking systems.
+- The instrument shows the full visible text after every action, including messages that a human might miss before they fade after 3 s, so it is biased in favour of the product. Times (44 s, 8 s) are not comparable with human times and are not interpreted.
+- One participant, one session, one method. No rate, frequency or cause can be derived. The facilitator wrote the instrument and knows the expected results; P1's think-aloud was written, not spoken.
+- Only standard cars and two short tasks. Approval, expiry, the 2 h cut-off, concurrent users and real notifications were not exercised.

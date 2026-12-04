@@ -278,3 +278,13 @@ Signed: Adam Murcko, 2026-11-15
 | DEF-C09-04 | Approve, reject, cancel or confirm could overwrite a concurrent transition of the same reservation, for example the expiry sweep | State changes and the sweep take a row lock on the reservation (lock order: reservation, then vehicle); the later operation sees the new state |
 
 **Scope decision:** the approver role stays unimplemented by choice for now.
+
+## DEF-C12-01 — Draft warning is never shown after "Create Draft"
+
+- **Found by:** C12 validation, method A, participant P1 (AI proxy), 2026-12-04, at `fe8800a`. Evidence: [C12 section](evidence-and-evolution.md#c12--validation-executed-method-a-ai-proxy-participant), [`evidence/c12/draft-message-check.txt`](evidence/c12/draft-message-check.txt).
+- **Contradicted claim:** the UI is meant to tell the user that a draft does not hold the car: `ReservationViewController.createReservation` sets `successMessage` "Draft created (Reservation #n). Note: Vehicle is not locked yet!", and the C11 plan assumed this message is shown, if only briefly.
+- **Observed:** "Add to Basket / Create Draft" (`list.html`) posts with HTMX (`hx-target="section"`, `hx-swap="outerHTML"`). For an HTMX request the controller returns `feature/reservation/list :: section`, but the flash alerts are rendered by `layout/base.html` (`components/alert :: alerts`) outside that section, so the message is put into the model and never rendered. The HTMX response contains no `.alert` element; a plain form post (redirect) does contain the warning. Confirm and cancel use normal posts and show their messages.
+- **Impact:** after creating a draft, the user gets no feedback except a new row with state `DRAFT`. Nothing says the car is not held yet. This is the risk method A was designed to detect (BR: `DRAFT` does not block). P1 still completed the booking, so no wrong state was produced in the study.
+- **Decision:** fix (C12 decision); not implemented at `fe8800a`. **Owner:** Radim Pukalík. **Status:** OPEN.
+- **Fix options:** render the alert inside the returned fragment (for example include `components/alert :: alerts` inside `<section>` of `list.html`), *or* return it as an HTMX out-of-band swap, *or* drop HTMX for this button and use the existing redirect path. The first is the smallest change.
+- **Oracle:** an MVC test that posts to `/reservations` with header `HX-Request: true` and asserts that the response contains "not locked yet"; it fails at `fe8800a`.
