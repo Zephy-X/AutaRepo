@@ -1,0 +1,1398 @@
+
+===== 2026-12-04 13:05:23  > start http://localhost:18091/vehicles
+URL: http://localhost:18091/vehicles
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Fleet Management
+
+Total vehicles: 4
+
++ Add Vehicle
+Brand	Model	License Plate	VIN	Year	Status	Actions
+Skoda	Octavia	OV-123AB	TMBJG12Z1K1234567	2019	Active	
+Edit
+Toggle
+Standard
+Delete
+
+Toyota	Corolla	TK-987CD	JTDBR32E700123456	2020	Active	
+Edit
+Toggle
+Standard
+Delete
+
+Volkswagen	Golf	VG-456EF	WVWZZZ1KZAW123456	2018	Active	
+Edit
+Toggle
+Standard
+Delete
+
+Skoda	Superb	SB-001GH	TMBJG45L2M7654321	2021	Active	
+Edit
+Toggle
+Luxury (Required)
+Delete
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] link "+ Add Vehicle"
+[4] link "Edit" (in table row: Skoda Octavia OV-123AB TMBJG12Z1K1234567 2019 Active Edit Toggle Standard Delete)
+[5] button "Toggle" (in table row: Skoda Octavia OV-123AB TMBJG12Z1K1234567 2019 Active Edit Toggle Standard Delete)
+[6] button "Standard" (in table row: Skoda Octavia OV-123AB TMBJG12Z1K1234567 2019 Active Edit Toggle Standard Delete)
+[7] button "Delete" (in table row: Skoda Octavia OV-123AB TMBJG12Z1K1234567 2019 Active Edit Toggle Standard Delete)
+[8] link "Edit" (in table row: Toyota Corolla TK-987CD JTDBR32E700123456 2020 Active Edit Toggle Standard Delete)
+[9] button "Toggle" (in table row: Toyota Corolla TK-987CD JTDBR32E700123456 2020 Active Edit Toggle Standard Delete)
+[10] button "Standard" (in table row: Toyota Corolla TK-987CD JTDBR32E700123456 2020 Active Edit Toggle Standard Delete)
+[11] button "Delete" (in table row: Toyota Corolla TK-987CD JTDBR32E700123456 2020 Active Edit Toggle Standard Delete)
+[12] link "Edit" (in table row: Volkswagen Golf VG-456EF WVWZZZ1KZAW123456 2018 Active Edit Toggle Standard Delete)
+[13] button "Toggle" (in table row: Volkswagen Golf VG-456EF WVWZZZ1KZAW123456 2018 Active Edit Toggle Standard Delete)
+[14] button "Standard" (in table row: Volkswagen Golf VG-456EF WVWZZZ1KZAW123456 2018 Active Edit Toggle Standard Delete)
+[15] button "Delete" (in table row: Volkswagen Golf VG-456EF WVWZZZ1KZAW123456 2018 Active Edit Toggle Standard Delete)
+[16] link "Edit" (in table row: Skoda Superb SB-001GH TMBJG45L2M7654321 2021 Active Edit Toggle Luxury (Required) Delete)
+[17] button "Toggle" (in table row: Skoda Superb SB-001GH TMBJG45L2M7654321 2021 Active Edit Toggle Luxury (Required) Delete)
+[18] button "Luxury (Required)" (in table row: Skoda Superb SB-001GH TMBJG45L2M7654321 2021 Active Edit Toggle Luxury (Required) Delete)
+[19] button "Delete" (in table row: Skoda Superb SB-001GH TMBJG45L2M7654321 2021 Active Edit Toggle Luxury (Required) Delete)
+
+===== 2026-12-04 13:05:34  > click 2
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "-- Select a vehicle --"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "-- Select a user --"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-04"
+[6] drop-down "Start Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:05:40  > select 3 Skoda Octavia (OV-123AB)
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "Skoda Octavia (OV-123AB)"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "-- Select a user --"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-04"
+[6] drop-down "Start Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:05:41  > select 4 Alex Novak (alex.novak@example.com)
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "Skoda Octavia (OV-123AB)"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "Alex Novak (alex.novak@example.com)"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-04"
+[6] drop-down "Start Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:05:42  > fill 5 2026-12-11
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "Skoda Octavia (OV-123AB)"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "Alex Novak (alex.novak@example.com)"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-11"
+[6] drop-down "Start Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:05:43  > select 6 08:00
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "Skoda Octavia (OV-123AB)"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "Alex Novak (alex.novak@example.com)"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-11"
+[6] drop-down "Start Date & Time" selected: "08:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:05:44  > fill 7 2026-12-11
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "Skoda Octavia (OV-123AB)"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "Alex Novak (alex.novak@example.com)"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-11"
+[6] drop-down "Start Date & Time" selected: "08:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-11"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:05:45  > select 8 18:00
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "Skoda Octavia (OV-123AB)"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "Alex Novak (alex.novak@example.com)"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-11"
+[6] drop-down "Start Date & Time" selected: "08:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-11"
+[8] drop-down "End Date & Time" selected: "18:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:05:53  > click 9
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+AVAILABLE
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "Skoda Octavia (OV-123AB)"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "Alex Novak (alex.novak@example.com)"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-11"
+[6] drop-down "Start Date & Time" selected: "08:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-11"
+[8] drop-down "End Date & Time" selected: "18:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:06:00  > click 10
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+3	Skoda Octavia	11.12.2026 08:00	11.12.2026 18:00	DRAFT	
+Complete Booking
+Cancel
+
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+3	Skoda Octavia	Alex Novak	11.12.2026 08:00	11.12.2026 18:00	DRAFT	Cancel
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "-- Select a vehicle --"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "-- Select a user --"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-04"
+[6] drop-down "Start Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 3 Skoda Octavia 11.12.2026 08:00 11.12.2026 18:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 3 Skoda Octavia 11.12.2026 08:00 11.12.2026 18:00 DRAFT Complete Booking Cancel)
+[13] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[15] button "Cancel" (in table row: 3 Skoda Octavia Alex Novak 11.12.2026 08:00 11.12.2026 18:00 DRAFT Cancel)
+[16] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[17] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:06:07  > click 11
+URL: http://localhost:18091/reservations;jsessionid=5B3D105B23957A193F213D92D9F92FC9
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservation confirmed. Note: a confirmed reservation can no longer be cancelled less than 2 hours before its start.
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+3	Skoda Octavia	Alex Novak	11.12.2026 08:00	11.12.2026 18:00	CONFIRMED	Cancel
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "-- Select a vehicle --"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "-- Select a user --"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-04"
+[6] drop-down "Start Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 3 Skoda Octavia Alex Novak 11.12.2026 08:00 11.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[15] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:06:59  > look 
+URL: http://localhost:18091/reservations;jsessionid=5B3D105B23957A193F213D92D9F92FC9
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+3	Skoda Octavia	Alex Novak	11.12.2026 08:00	11.12.2026 18:00	CONFIRMED	Cancel
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "-- Select a vehicle --"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "-- Select a user --"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-04"
+[6] drop-down "Start Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 3 Skoda Octavia Alex Novak 11.12.2026 08:00 11.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 1 Skoda Octavia John Doe 07.12.2026 10:00 09.12.2026 18:00 CONFIRMED Cancel)
+[15] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:07:07  > click 14 --confirm
+URL: http://localhost:18091/reservations
+--- visible page text ---
+AutoRepo
+Fleet
+Reservations
+Reservation cancelled.
+Reservations
+
+Baseline v0.2 flow: check availability -> draft -> approval / confirm -> cancel
+
+Times are entered and shown in Europe/Prague
+
+Step 1 & 2: Check Availability and Create Draft
+Vehicle
+-- Select a vehicle --
+Skoda Octavia (OV-123AB)
+Toyota Corolla (TK-987CD)
+Volkswagen Golf (VG-456EF)
+Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]
+User
+-- Select a user --
+John Doe (john.doe@example.com)
+Jane Smith (jane.smith@example.com)
+Alex Novak (alex.novak@example.com)
+Start Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+End Date & Time
+00:00
+01:00
+02:00
+03:00
+04:00
+05:00
+06:00
+07:00
+08:00
+09:00
+10:00
+11:00
+12:00
+13:00
+14:00
+15:00
+16:00
+17:00
+18:00
+19:00
+20:00
+21:00
+22:00
+23:00
+Check Availability
+Add to Basket / Create Draft
+Step 3: Drafts / Checkout
+
+Once confirmed, a reservation can no longer be cancelled less than 2 hours before its start.
+
+ID	Vehicle	Start	End	State	Actions
+2	Toyota Corolla	14.12.2026 09:00	16.12.2026 19:00	DRAFT	
+Complete Booking
+Cancel
+Fleet Manager Approvals (Luxury Vehicles)
+ID	Vehicle	User	Start	End	Actions
+No requests pending approval.
+All Reservations
+ID	Vehicle	User	Start	End	Status	Actions
+3	Skoda Octavia	Alex Novak	11.12.2026 08:00	11.12.2026 18:00	CONFIRMED	Cancel
+2	Toyota Corolla	Jane Smith	14.12.2026 09:00	16.12.2026 19:00	DRAFT	Cancel
+1	Skoda Octavia	John Doe	07.12.2026 10:00	09.12.2026 18:00	CANCELLED	
+
+© AutoRepo Fleet Management Portal
+--- visible controls ---
+[0] link "AutoRepo"
+[1] link "Fleet"
+[2] link "Reservations"
+[3] drop-down "Vehicle" selected: "-- Select a vehicle --"; options: "-- Select a vehicle --", "Skoda Octavia (OV-123AB)", "Toyota Corolla (TK-987CD)", "Volkswagen Golf (VG-456EF)", "Skoda Superb (SB-001GH) [LUXURY - APPROVAL REQUIRED]"
+[4] drop-down "User" selected: "-- Select a user --"; options: "-- Select a user --", "John Doe (john.doe@example.com)", "Jane Smith (jane.smith@example.com)", "Alex Novak (alex.novak@example.com)"
+[5] date field "Start Date & Time" value: "2026-12-04"
+[6] drop-down "Start Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[7] date field "End Date & Time" value: "2026-12-05"
+[8] drop-down "End Date & Time" selected: "16:00"; options: "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"
+[9] button "Check Availability"
+[10] button "Add to Basket / Create Draft"
+[11] button "Complete Booking" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[12] button "Cancel" (in table row: 2 Toyota Corolla 14.12.2026 09:00 16.12.2026 19:00 DRAFT Complete Booking Cancel)
+[13] button "Cancel" (in table row: 3 Skoda Octavia Alex Novak 11.12.2026 08:00 11.12.2026 18:00 CONFIRMED Cancel)
+[14] button "Cancel" (in table row: 2 Toyota Corolla Jane Smith 14.12.2026 09:00 16.12.2026 19:00 DRAFT Cancel)
+
+===== 2026-12-04 13:07:39  > stop 
+browser closed

@@ -12,7 +12,7 @@ You are an expert full-stack engineer working on the AutoRepo project. Before ge
 - **`docs/intent-and-change.md`**: Project frame, domain rule for lead time and duration (BR-Domain), change cards (CR-xx) and defect records (DEF-xx).
 - **`docs/specification/`**: Operation specs and flow diagrams (`operations/OP-01` to `OP-07`) and overview Mermaid diagrams (`diagrams/`). `C03/` and `C04/` are records of earlier milestones.
 - **`docs/evidence-and-evolution.md`** and **`docs/evidence/`**: Verification history, spike results and execution logs.
-- **`README.md`**: Clean-checkout build, test and run procedure, configuration and release record.
+- **`README.md`**: Overview, clean-checkout build, test and run procedure, configuration. The C09 release record is in `docs/evidence-and-evolution.md`; the submission index is `SUBMISSION.md`.
 
 Documentation is maintained in English only.
 
